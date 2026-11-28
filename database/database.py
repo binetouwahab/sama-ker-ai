@@ -202,3 +202,26 @@ def modifier_bien(id_bien, type_bien=None, quartier=None, adresse=None,
     connexion.close()
 
     return resultat
+
+
+
+
+def supprimer_bien(id_bien):
+    """Supprimer un bien immobilier du catalogue."""
+
+    connexion = obtenir_connexion()
+
+    curseur = connexion.cursor()
+
+    curseur.execute("""
+        DELETE FROM biens
+        WHERE id = ?
+    """, (id_bien,))
+
+    connexion.commit()
+
+    resultat = curseur.rowcount > 0
+
+    connexion.close()
+
+    return resultat
