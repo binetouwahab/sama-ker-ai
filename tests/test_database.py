@@ -5,7 +5,8 @@ from database.database import (
     ajouter_bien,
     obtenir_tous_les_biens,
     rechercher_biens,
-    modifier_bien
+    modifier_bien,
+    supprimer_bien
 )
 
 
@@ -209,3 +210,35 @@ def test_modifier_bien():
     biens = obtenir_tous_les_biens()
 
     assert biens[0][4] == 400000
+
+
+
+
+def test_supprimer_bien():
+    creer_tables()
+
+    connexion = obtenir_connexion()
+    curseur = connexion.cursor()
+
+    curseur.execute("DELETE FROM biens")
+    connexion.commit()
+    connexion.close()
+
+    ajouter_bien(
+        "Appartement",
+        "Almadies",
+        "Route des Almadies",
+        350000,
+        3
+    )
+
+    biens = obtenir_tous_les_biens()
+    id_bien = biens[0][0]
+
+    resultat = supprimer_bien(id_bien)
+
+    assert resultat is True
+
+    biens = obtenir_tous_les_biens()
+
+    assert len(biens) == 0
