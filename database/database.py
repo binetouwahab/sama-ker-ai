@@ -225,3 +225,20 @@ def supprimer_bien(id_bien):
     connexion.close()
 
     return resultat
+
+
+def obtenir_bien_par_id(id_bien):
+    """Récupérer un bien immobilier à partir de son identifiant."""
+    connexion = obtenir_connexion()
+    curseur = connexion.cursor()
+
+    curseur.execute("""
+        SELECT *
+        FROM biens
+        WHERE id = ?
+    """, (id_bien,))
+
+    bien = curseur.fetchone()
+    connexion.close()
+
+    return bien
