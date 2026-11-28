@@ -4,7 +4,8 @@ from database.database import (
     creer_tables,
     ajouter_bien,
     obtenir_tous_les_biens,
-    rechercher_biens
+    rechercher_biens,
+    modifier_bien
 )
 
 
@@ -173,3 +174,38 @@ def test_rechercher_biens():
     assert biens[0][1] == "Appartement"
     assert biens[0][2] == "Almadies"
     assert biens[0][4] == 350000
+
+
+
+
+def test_modifier_bien():
+    creer_tables()
+
+    connexion = obtenir_connexion()
+    curseur = connexion.cursor()
+
+    curseur.execute("DELETE FROM biens")
+    connexion.commit()
+    connexion.close()
+
+    ajouter_bien(
+        "Appartement",
+        "Almadies",
+        "Route des Almadies",
+        350000,
+        3
+    )
+
+    biens = obtenir_tous_les_biens()
+    id_bien = biens[0][0]
+
+    resultat = modifier_bien(
+        id_bien,
+        loyer=400000
+    )
+
+    assert resultat is True
+
+    biens = obtenir_tous_les_biens()
+
+    assert biens[0][4] == 400000
