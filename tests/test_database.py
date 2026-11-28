@@ -46,3 +46,41 @@ def test_table_biens_est_creee():
     assert resultat is not None
 
     connexion.close()
+
+
+
+
+from database.database import obtenir_connexion, creer_tables, ajouter_bien
+
+
+def test_ajouter_bien():
+    creer_tables()
+
+    connexion = obtenir_connexion()
+    curseur = connexion.cursor()
+
+    curseur.execute("DELETE FROM biens")
+    connexion.commit()
+    connexion.close()
+
+    ajouter_bien(
+        "Appartement",
+        "Almadies",
+        "Route des Almadies",
+        350000,
+        3
+    )
+
+    connexion = obtenir_connexion()
+    curseur = connexion.cursor()
+
+    curseur.execute("SELECT * FROM biens")
+
+    resultat = curseur.fetchone()
+
+    assert resultat is not None
+    assert resultat[1] == "Appartement"
+    assert resultat[2] == "Almadies"
+    assert resultat[4] == 350000
+
+    connexion.close()
