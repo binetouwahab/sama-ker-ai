@@ -3,7 +3,8 @@ from database.database import (
     obtenir_connexion,
     creer_tables,
     ajouter_bien,
-    obtenir_tous_les_biens
+    obtenir_tous_les_biens,
+    rechercher_biens
 )
 
 
@@ -124,3 +125,51 @@ def test_obtenir_tous_les_biens():
     assert len(biens) == 2
     assert biens[0][1] == "Appartement"
     assert biens[1][1] == "Maison"
+
+
+
+
+def test_rechercher_biens():
+    creer_tables()
+
+    connexion = obtenir_connexion()
+    curseur = connexion.cursor()
+
+    curseur.execute("DELETE FROM biens")
+    connexion.commit()
+    connexion.close()
+
+    ajouter_bien(
+        "Appartement",
+        "Almadies",
+        "Route des Almadies",
+        350000,
+        3
+    )
+
+    ajouter_bien(
+        "Maison",
+        "Mermoz",
+        "Rue MZ 12",
+        500000,
+        5
+    )
+
+    ajouter_bien(
+        "Appartement",
+        "Almadies",
+        "Route du Méridien",
+        600000,
+        4
+    )
+
+    biens = rechercher_biens(
+        type_bien="Appartement",
+        quartier="Almadies",
+        loyer_max=400000
+    )
+
+    assert len(biens) == 1
+    assert biens[0][1] == "Appartement"
+    assert biens[0][2] == "Almadies"
+    assert biens[0][4] == 350000
