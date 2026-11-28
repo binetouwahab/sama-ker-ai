@@ -92,3 +92,56 @@ def obtenir_tous_les_biens():
     connexion.close()
 
     return biens
+
+
+
+
+
+def rechercher_biens(
+    type_bien=None,
+    quartier=None,
+    loyer_max=None,
+    nombre_pieces=None,
+    disponible=1
+):
+    """Rechercher des biens immobiliers selon plusieurs critères."""
+
+    connexion = obtenir_connexion()
+
+    curseur = connexion.cursor()
+
+    conditions = []
+    valeurs = []
+
+    if type_bien is not None:
+        conditions.append("type_bien = ?")
+        valeurs.append(type_bien)
+
+    if quartier is not None:
+        conditions.append("quartier LIKE ?")
+        valeurs.append(f"%{quartier}%")
+
+    if loyer_max is not None:
+        conditions.append("loyer <= ?")
+        valeurs.append(loyer_max)
+
+    if nombre_pieces is not None:
+        conditions.append("nombre_pieces = ?")
+        valeurs.append(nombre_pieces)
+
+    if disponible is not None:
+        conditions.append("disponible = ?")
+        valeurs.append(disponible)
+
+    requete = "SELECT * FROM biens"
+
+    if conditions:
+        requete += " WHERE " + " AND ".join(conditions)
+
+    curseur.execute(requete, valeurs)
+
+    biens = curseur.fetchall()
+
+    connexion.close()
+
+    return biens
