@@ -71,3 +71,24 @@ def ajouter_bien(type_bien, quartier, adresse, loyer, nombre_pieces, disponible=
 
     connexion.commit()
     connexion.close()
+
+
+
+
+def obtenir_tous_les_biens():
+    """Récupérer tous les biens immobiliers du catalogue."""
+
+    connexion = obtenir_connexion()
+
+    curseur = connexion.cursor()
+
+    curseur.execute("""
+        SELECT *
+        FROM biens
+    """)
+
+    biens = curseur.fetchall()
+
+    connexion.close()
+
+    return biens
