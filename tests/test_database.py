@@ -1,5 +1,10 @@
 
-from database.database import obtenir_connexion
+from database.database import (
+    obtenir_connexion,
+    creer_tables,
+    ajouter_bien,
+    obtenir_tous_les_biens
+)
 
 
 def test_connexion_database():
@@ -84,3 +89,38 @@ def test_ajouter_bien():
     assert resultat[4] == 350000
 
     connexion.close()
+
+
+
+
+def test_obtenir_tous_les_biens():
+    creer_tables()
+
+    connexion = obtenir_connexion()
+    curseur = connexion.cursor()
+
+    curseur.execute("DELETE FROM biens")
+    connexion.commit()
+    connexion.close()
+
+    ajouter_bien(
+        "Appartement",
+        "Almadies",
+        "Route des Almadies",
+        350000,
+        3
+    )
+
+    ajouter_bien(
+        "Maison",
+        "Mermoz",
+        "Rue MZ 12",
+        500000,
+        5
+    )
+
+    biens = obtenir_tous_les_biens()
+
+    assert len(biens) == 2
+    assert biens[0][1] == "Appartement"
+    assert biens[1][1] == "Maison"
