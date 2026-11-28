@@ -145,3 +145,60 @@ def rechercher_biens(
     connexion.close()
 
     return biens
+
+
+
+
+def modifier_bien(id_bien, type_bien=None, quartier=None, adresse=None,
+                  loyer=None, nombre_pieces=None, disponible=None):
+    """Modifier les informations d'un bien immobilier."""
+
+    connexion = obtenir_connexion()
+
+    curseur = connexion.cursor()
+
+    modifications = []
+    valeurs = []
+
+    if type_bien is not None:
+        modifications.append("type_bien = ?")
+        valeurs.append(type_bien)
+
+    if quartier is not None:
+        modifications.append("quartier = ?")
+        valeurs.append(quartier)
+
+    if adresse is not None:
+        modifications.append("adresse = ?")
+        valeurs.append(adresse)
+
+    if loyer is not None:
+        modifications.append("loyer = ?")
+        valeurs.append(loyer)
+
+    if nombre_pieces is not None:
+        modifications.append("nombre_pieces = ?")
+        valeurs.append(nombre_pieces)
+
+    if disponible is not None:
+        modifications.append("disponible = ?")
+        valeurs.append(disponible)
+
+    if not modifications:
+        connexion.close()
+        return False
+
+    requete = "UPDATE biens SET " + ", ".join(modifications)
+    requete += " WHERE id = ?"
+
+    valeurs.append(id_bien)
+
+    curseur.execute(requete, valeurs)
+
+    connexion.commit()
+
+    resultat = curseur.rowcount > 0
+
+    connexion.close()
+
+    return resultat
