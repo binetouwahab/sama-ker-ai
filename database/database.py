@@ -39,3 +39,35 @@ def creer_tables():
 
     connexion.commit()
     connexion.close()
+
+
+
+
+def ajouter_bien(type_bien, quartier, adresse, loyer, nombre_pieces, disponible=1):
+    """Ajouter un bien immobilier dans le catalogue."""
+
+    connexion = obtenir_connexion()
+
+    curseur = connexion.cursor()
+
+    curseur.execute("""
+        INSERT INTO biens (
+            type_bien,
+            quartier,
+            adresse,
+            loyer,
+            nombre_pieces,
+            disponible
+        )
+        VALUES (?, ?, ?, ?, ?, ?)
+    """, (
+        type_bien,
+        quartier,
+        adresse,
+        loyer,
+        nombre_pieces,
+        disponible
+    ))
+
+    connexion.commit()
+    connexion.close()
