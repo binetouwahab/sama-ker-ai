@@ -12,6 +12,10 @@ from agent.outils import (
 )
 
 
+
+# 1. OUTIL DE RECHERCHE IMMOBILIÈRE
+
+
 @tool
 def rechercher_biens(
     type_bien: str = None,
@@ -47,6 +51,10 @@ def rechercher_biens(
     return "\n".join(resultats)
 
 
+
+# 2. OUTIL DE CONSULTATION DES DÉTAILS
+
+
 @tool
 def detail_bien(id_bien: int) -> str:
     """Consulter les informations détaillées d'un logement
@@ -68,9 +76,25 @@ def detail_bien(id_bien: int) -> str:
     )
 
 
-OUTILS = [rechercher_biens, detail_bien]
+
+# 3. ENREGISTREMENT DES OUTILS
+
+
+OUTILS = [
+    rechercher_biens,
+    detail_bien
+]
+
+
+
+# 4. CONNEXION DU MODÈLE AUX OUTILS
+
 
 modele = obtenir_modele().bind_tools(OUTILS)
+
+
+
+# 5. INSTRUCTIONS DE L'AGENT
 
 
 INSTRUCTIONS = """
@@ -89,7 +113,13 @@ Règles :
 """
 
 
+
+# 6. FONCTION QUI APPELLE GEMINI
+
+
 def appeler_modele(etat: MessagesState):
+    """Envoyer les messages au modèle Gemini."""
+
     messages = [
         SystemMessage(content=INSTRUCTIONS)
     ] + etat["messages"]
@@ -99,13 +129,22 @@ def appeler_modele(etat: MessagesState):
     return {"messages": [reponse]}
 
 
+
+# 7. CONSTRUCTION DU GRAPHE LANGGRAPH
+
+
 graphe = StateGraph(MessagesState)
 
+# Ajouter le nœud qui appelle Gemini
 graphe.add_node("agent", appeler_modele)
+
+# Ajouter le nœud qui exécute les outils
 graphe.add_node("outils", ToolNode(OUTILS))
 
+# Définir le point de départ
 graphe.add_edge(START, "agent")
 
+# Décider si Gemini doit appeler un outil ou terminer
 graphe.add_conditional_edges(
     "agent",
     tools_condition,
@@ -115,6 +154,12 @@ graphe.add_conditional_edges(
     }
 )
 
+# Après l'exécution d'un outil, retourner vers Gemini
 graphe.add_edge("outils", "agent")
+
+
+
+# 8. COMPILATION DE L'AGENT
+
 
 agent = graphe.compile()
