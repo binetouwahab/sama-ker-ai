@@ -114,7 +114,7 @@ def rechercher_biens(
     valeurs = []
 
     if type_bien is not None:
-        conditions.append("type_bien = ?")
+        conditions.append("LOWER(type_bien) = LOWER(?)")
         valeurs.append(type_bien)
 
     if quartier is not None:
