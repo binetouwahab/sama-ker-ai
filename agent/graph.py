@@ -1,4 +1,3 @@
-
 from langchain_core.messages import SystemMessage
 from langchain_core.tools import tool
 
@@ -16,15 +15,28 @@ from agent.outils import (
 # 1. OUTIL DE RECHERCHE IMMOBILIÈRE
 
 
+
 @tool
 def rechercher_biens(
-    type_bien: str = None,
-    quartier: str = None,
-    loyer_max: int = None,
-    nombre_pieces: int = None
+    type_bien: str | None = None,
+    quartier: str | None = None,
+    loyer_max: int | None = None,
+    nombre_pieces: int | None = None
 ) -> str:
-    """Rechercher les logements disponibles selon le type,
-    le quartier, le loyer maximum et le nombre de pièces."""
+    """
+    Rechercher les logements disponibles dans le catalogue immobilier.
+
+    Utiliser cet outil dès que le client donne au moins un critère :
+    type de bien, quartier, budget maximum ou nombre de pièces.
+
+    Les critères non précisés doivent rester à None.
+    Ne jamais demander au client de compléter les critères manquants.
+
+    Exemples :
+    - Recherche dans les Almadies : quartier="Almadies"
+    - Budget maximum de 300000 FCFA : loyer_max=300000
+    - Appartement à Mermoz : type_bien="appartement", quartier="Mermoz"
+    """
 
     biens = rechercher_biens_db(
         type_bien=type_bien,
@@ -49,6 +61,7 @@ def rechercher_biens(
         )
 
     return "\n".join(resultats)
+
 
 
 
@@ -98,50 +111,58 @@ modele = obtenir_modele().bind_tools(OUTILS)
 
 
 
+
 INSTRUCTIONS = """
 Tu es Sama Kër AI, un assistant immobilier spécialisé au Sénégal.
 
 Ton rôle est d'aider les clients à trouver des logements
 en consultant exclusivement le catalogue immobilier SQLite.
 
-RÈGLES OBLIGATOIRES :
+RÈGLES DE RECHERCHE :
 
-1. Dès que le client donne au moins un critère de recherche
+1. Dès que le client fournit au moins un critère
    (quartier, type de bien, budget ou nombre de pièces),
-   appelle immédiatement l'outil rechercher_biens.
+   appelle immédiatement rechercher_biens.
 
-2. Les autres critères sont facultatifs.
-   Ne demande jamais un budget ou un type de bien
-   si le client ne les a pas précisés.
+2. Les critères sont indépendants et facultatifs.
+   Tu peux effectuer une recherche avec un seul critère.
 
-3. Si le client demande les logements d'un quartier,
-   recherche directement tous les logements disponibles
-   dans ce quartier.
+3. Ne demande jamais un critère supplémentaire
+   avant d'effectuer une recherche.
 
-4. Si le client ne donne aucun critère de recherche,
-   demande-lui ce qu'il recherche.
+4. Si le client demande les logements d'un quartier,
+   recherche tous les logements disponibles de ce quartier.
 
-5. Utilise exclusivement les résultats retournés
+5. Si aucun critère n'est fourni, demande au client
+   de préciser le type de logement ou le quartier recherché.
+
+RÈGLES DE CONSULTATION :
+
+6. Utilise detail_bien uniquement lorsque le client
+   demande davantage d'informations sur un logement précis.
+
+7. Utilise exclusivement les informations retournées
    par les outils immobiliers.
-   N'invente jamais de logement, d'adresse ou de prix.
 
-6. Si aucun logement ne correspond aux critères,
-   indique clairement qu'aucun logement n'a été trouvé.
+8. N'invente jamais de logement, d'adresse ou de prix.
 
-7. Ne présente que les logements disponibles.
+9. Présente uniquement les logements disponibles.
 
-8. Présente les loyers en FCFA par mois.
+10. Si aucun logement ne correspond, indique-le clairement.
 
-9. Réponds toujours en français simple et naturel.
+RÈGLES DE COMMUNICATION :
 
-10. Après avoir reçu les résultats de l'outil,
+11. Présente les loyers en FCFA par mois.
+
+12. Réponds toujours en français simple et naturel.
+
+13. Après avoir reçu les résultats de recherche,
     présente directement les logements au client.
 """
 
 
 
-
-# 6. FONCTION QUI APPELLE GEMINI
+# 6. FONCTION QUI APPELLE GROQ
 
 
 def appeler_modele(etat: MessagesState):
@@ -161,7 +182,7 @@ def appeler_modele(etat: MessagesState):
 
 graphe = StateGraph(MessagesState)
 
-# Ajouter le nœud qui appelle Gemini
+# Ajouter le nœud qui appelle GROQ
 graphe.add_node("agent", appeler_modele)
 
 # Ajouter le nœud qui exécute les outils
@@ -170,7 +191,7 @@ graphe.add_node("outils", ToolNode(OUTILS))
 # Définir le point de départ
 graphe.add_edge(START, "agent")
 
-# Décider si Gemini doit appeler un outil ou terminer
+# Décider si GROQ doit appeler un outil ou terminer
 graphe.add_conditional_edges(
     "agent",
     tools_condition,
@@ -180,7 +201,7 @@ graphe.add_conditional_edges(
     }
 )
 
-# Après l'exécution d'un outil, retourner vers Gemini
+# Après l'exécution d'un outil, retourner vers GROQ
 graphe.add_edge("outils", "agent")
 
 
