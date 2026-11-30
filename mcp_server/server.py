@@ -93,16 +93,21 @@ def detail_bien(id_bien: int) -> dict:
 
 
 @mcp.resource("agence://informations")
+
+@mcp.resource("agence://informations")
 def informations_agence() -> str:
     """
     Informations générales sur l'agence immobilière.
     """
-
     return """
     INFORMATIONS SUR L'AGENCE IMMOBILIÈRE
 
     Horaires de visite :
-    À compléter avec les horaires de l'agence.
+    Lundi au vendredi : 09h00 - 18h00
+    Samedi : 09h00 - 13h00
+    Dimanche : Fermé
+
+    Les visites se font uniquement sur rendez-vous.
 
     Zones couvertes :
     À compléter avec les quartiers desservis.
@@ -110,7 +115,6 @@ def informations_agence() -> str:
     Conditions de location :
     À compléter avec les conditions de l'agence.
     """
-
 
 if __name__ == "__main__":
     mcp.run()

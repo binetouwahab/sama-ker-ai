@@ -16,7 +16,7 @@ from agent.outils import (
 
 
 
-@tool
+@tool   #rend la fonction utilisable par l'agent IA
 def rechercher_biens(
     type_bien: str | None = None,
     quartier: str | None = None,
@@ -68,7 +68,7 @@ def rechercher_biens(
 # 2. OUTIL DE CONSULTATION DES DÉTAILS
 
 
-@tool
+@tool  #rend la fonction utilisable par l'agent IA
 def detail_bien(id_bien: int) -> str:
     """Consulter les informations détaillées d'un logement
     à partir de son identifiant."""
