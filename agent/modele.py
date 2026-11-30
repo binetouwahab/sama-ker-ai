@@ -3,31 +3,24 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_groq import ChatGroq
 
-
-# Chemin vers la racine du projet
 BASE_DIR = Path(__file__).resolve().parent.parent
-
-# Chemin vers le fichier .env
 ENV_PATH = BASE_DIR / ".env"
 
-# Charger les variables d'environnement
 load_dotenv(ENV_PATH)
 
 
 def obtenir_modele():
-    """Initialiser et retourner le modèle Gemini."""
-
-    cle_api = os.getenv("GOOGLE_API_KEY")
+    cle_api = os.getenv("GROQ_API_KEY")
 
     if not cle_api:
         raise ValueError(
-            "La clé API Gemini est introuvable dans le fichier .env."
+            "La clé API Groq est introuvable dans le fichier .env."
         )
 
-    modele = ChatGoogleGenerativeAI(
-        model="gemini-3.8-flash",
+    modele = ChatGroq(
+        model="openai/gpt-oss-120b",
         temperature=0,
         timeout=30,
         max_retries=1
