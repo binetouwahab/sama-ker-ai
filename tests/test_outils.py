@@ -1,11 +1,21 @@
-from database.database import creer_tables, ajouter_bien
-from agent.outils import rechercher_biens, detail_bien
+
+import database.database as database
+import mcp_server.server as serveur
 
 
-def test_rechercher_biens_agent():
-    creer_tables()
+def preparer_base_test(monkeypatch, tmp_path):
+    """Créer une base SQLite temporaire pour le test."""
+    chemin_base = tmp_path / "test.db"
 
-    ajouter_bien(
+    monkeypatch.setattr(database, "DB_PATH", chemin_base)
+
+    database.creer_tables()
+
+
+def test_rechercher_biens_agent(monkeypatch, tmp_path):
+    preparer_base_test(monkeypatch, tmp_path)
+
+    database.ajouter_bien(
         "Appartement",
         "Almadies",
         "Route des Almadies",
@@ -13,20 +23,21 @@ def test_rechercher_biens_agent():
         3
     )
 
-    resultats = rechercher_biens(
+    resultats = serveur.rechercher_biens(
         type_bien="Appartement",
         quartier="Almadies",
         loyer_max=350000
     )
 
     assert len(resultats) == 1
-    assert resultats[0][1] == "Appartement"
+    assert resultats[0]["type_bien"] == "Appartement"
+    assert resultats[0]["quartier"] == "Almadies"
 
 
-def test_detail_bien_agent():
-    creer_tables()
+def test_detail_bien_agent(monkeypatch, tmp_path):
+    preparer_base_test(monkeypatch, tmp_path)
 
-    ajouter_bien(
+    database.ajouter_bien(
         "Maison",
         "Mermoz",
         "Rue MZ 12",
@@ -34,24 +45,29 @@ def test_detail_bien_agent():
         5
     )
 
-    bien = detail_bien(1)
+    resultats = serveur.rechercher_biens(quartier="Mermoz")
+    id_bien = resultats[0]["id"]
+
+    bien = serveur.detail_bien(id_bien)
 
     assert bien is not None
-    assert bien[1] == "Maison"
-    assert bien[2] == "Mermoz"
+    assert bien["type_bien"] == "Maison"
+    assert bien["quartier"] == "Mermoz"
 
 
+def test_erreur_recherche_biens(monkeypatch, tmp_path):
+    preparer_base_test(monkeypatch, tmp_path)
 
-def test_erreur_recherche_biens(monkeypatch):
     def simuler_erreur(**kwargs):
         raise Exception("Erreur SQLite simulée")
 
     monkeypatch.setattr(
-        "agent.outils.rechercher_biens_db",
+        serveur,
+        "rechercher_biens_db",
         simuler_erreur
     )
 
-    resultat = rechercher_biens()
+    resultat = serveur.rechercher_biens()
 
     assert resultat["erreur"] == "ECHEC_RECHERCHE"
     assert "Erreur SQLite simulée" in resultat["message"]

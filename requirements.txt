@@ -3,3 +3,4 @@ langchain-google-genai
 langchain-groq
 python-dotenv
 pytest
+mcp[cli]>=1.28,<2

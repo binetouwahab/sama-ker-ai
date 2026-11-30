@@ -1,4 +1,4 @@
-
+import argparse
 from mcp.server.fastmcp import FastMCP
 
 from database.database import (
@@ -92,9 +92,6 @@ def detail_bien(id_bien: int) -> dict:
         }
 
 
-@mcp.resource("agence://informations")
-
-@mcp.resource("agence://informations")
 
 @mcp.resource("agence://informations")
 def informations_agence() -> str:
@@ -125,5 +122,17 @@ def informations_agence() -> str:
 
 
 
+
 if __name__ == "__main__":
-    mcp.run()
+    parser = argparse.ArgumentParser()
+
+    parser.add_argument(
+        "--transport",
+        choices=["stdio", "streamable-http"],
+        default="stdio"
+    )
+
+    args = parser.parse_args()
+
+    mcp.run(transport=args.transport)
+
