@@ -39,3 +39,19 @@ def test_detail_bien_agent():
     assert bien is not None
     assert bien[1] == "Maison"
     assert bien[2] == "Mermoz"
+
+
+
+def test_erreur_recherche_biens(monkeypatch):
+    def simuler_erreur(**kwargs):
+        raise Exception("Erreur SQLite simulée")
+
+    monkeypatch.setattr(
+        "agent.outils.rechercher_biens_db",
+        simuler_erreur
+    )
+
+    resultat = rechercher_biens()
+
+    assert resultat["erreur"] == "ECHEC_RECHERCHE"
+    assert "Erreur SQLite simulée" in resultat["message"]

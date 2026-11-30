@@ -161,5 +161,45 @@ graphe.add_edge("outils", "agent")
 
 # 8. COMPILATION DE L'AGENT
 
-
 agent = graphe.compile()
+
+
+
+from langchain_core.messages import HumanMessage
+from langgraph.errors import GraphRecursionError
+
+
+def executer_agent(question: str, max_etapes: int = 8) -> str:
+    """
+    Exécuter l'agent avec une limite maximale d'étapes.
+    """
+
+    try:
+        resultat = agent.invoke(
+            {
+                "messages": [
+                    HumanMessage(content=question)
+                ]
+            },
+            config={
+                "recursion_limit": max_etapes
+            }
+        )
+
+        return resultat["messages"][-1].content
+
+    except GraphRecursionError:
+        return (
+            "La recherche a dépassé le nombre maximal "
+            "d'étapes autorisées."
+        )
+
+    except Exception as erreur:
+        if "429" in str(erreur) or "RESOURCE_EXHAUSTED" in str(erreur):
+            return (
+                "Le service Gemini a atteint sa limite de requêtes. "
+                "Veuillez réessayer ultérieurement."
+            )
+
+        return "Une erreur technique est survenue."
+
