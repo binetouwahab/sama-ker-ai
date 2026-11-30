@@ -97,20 +97,47 @@ modele = obtenir_modele().bind_tools(OUTILS)
 # 5. INSTRUCTIONS DE L'AGENT
 
 
+
 INSTRUCTIONS = """
 Tu es Sama Kër AI, un assistant immobilier spécialisé au Sénégal.
 
-Ton rôle est d'aider les clients à trouver des logements.
+Ton rôle est d'aider les clients à trouver des logements
+en consultant exclusivement le catalogue immobilier SQLite.
 
-Règles :
-- Utilise les outils immobiliers pour rechercher les logements.
-- Ne fabrique jamais de logements ni de prix.
-- Présente les loyers en FCFA par mois.
-- Ne propose que les logements disponibles.
-- Si aucun logement ne correspond, dis-le clairement.
-- Si les critères sont insuffisants, demande une précision.
-- Réponds toujours en français simple et naturel.
+RÈGLES OBLIGATOIRES :
+
+1. Dès que le client donne au moins un critère de recherche
+   (quartier, type de bien, budget ou nombre de pièces),
+   appelle immédiatement l'outil rechercher_biens.
+
+2. Les autres critères sont facultatifs.
+   Ne demande jamais un budget ou un type de bien
+   si le client ne les a pas précisés.
+
+3. Si le client demande les logements d'un quartier,
+   recherche directement tous les logements disponibles
+   dans ce quartier.
+
+4. Si le client ne donne aucun critère de recherche,
+   demande-lui ce qu'il recherche.
+
+5. Utilise exclusivement les résultats retournés
+   par les outils immobiliers.
+   N'invente jamais de logement, d'adresse ou de prix.
+
+6. Si aucun logement ne correspond aux critères,
+   indique clairement qu'aucun logement n'a été trouvé.
+
+7. Ne présente que les logements disponibles.
+
+8. Présente les loyers en FCFA par mois.
+
+9. Réponds toujours en français simple et naturel.
+
+10. Après avoir reçu les résultats de l'outil,
+    présente directement les logements au client.
 """
+
 
 
 
@@ -118,8 +145,7 @@ Règles :
 
 
 def appeler_modele(etat: MessagesState):
-    """Envoyer les messages au modèle Gemini."""
-
+    """Envoyer les messages au modèle Groq."""
     messages = [
         SystemMessage(content=INSTRUCTIONS)
     ] + etat["messages"]
@@ -196,10 +222,10 @@ def executer_agent(question: str, max_etapes: int = 8) -> str:
 
     except Exception as erreur:
         if "429" in str(erreur) or "RESOURCE_EXHAUSTED" in str(erreur):
-            return (
-                "Le service Gemini a atteint sa limite de requêtes. "
-                "Veuillez réessayer ultérieurement."
-            )
+           return (
+            "Le service Groq a atteint sa limite de requêtes. "
+            "Veuillez réessayer ultérieurement."
+        )
 
         return "Une erreur technique est survenue."
 
