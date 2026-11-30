@@ -1,0 +1,116 @@
+
+from mcp.server.fastmcp import FastMCP
+
+from database.database import (
+    rechercher_biens as rechercher_biens_db,
+    obtenir_bien_par_id
+)
+
+
+# Création du serveur MCP
+mcp = FastMCP("catalogue-immobilier")
+
+
+@mcp.tool()
+def rechercher_biens(
+    type_bien: str | None = None,
+    quartier: str | None = None,
+    loyer_max: int | None = None,
+    nombre_pieces: int | None = None
+) -> list | dict:
+    """
+    Rechercher les logements disponibles dans le catalogue immobilier.
+
+    Critères possibles :
+    - type_bien : appartement ou maison
+    - quartier : quartier recherché
+    - loyer_max : budget mensuel maximum en FCFA
+    - nombre_pieces : nombre de pièces souhaité
+    """
+
+    try:
+        biens = rechercher_biens_db(
+            type_bien=type_bien,
+            quartier=quartier,
+            loyer_max=loyer_max,
+            nombre_pieces=nombre_pieces,
+            disponible=1
+        )
+
+        resultats = []
+
+        for bien in biens:
+            resultats.append({
+                "id": bien[0],
+                "type_bien": bien[1],
+                "quartier": bien[2],
+                "adresse": bien[3],
+                "loyer": bien[4],
+                "nombre_pieces": bien[5],
+                "disponible": bool(bien[6])
+            })
+
+        return resultats
+
+    except Exception as erreur:
+        return {
+            "erreur": "ECHEC_RECHERCHE",
+            "message": str(erreur)
+        }
+
+
+@mcp.tool()
+def detail_bien(id_bien: int) -> dict:
+    """
+    Obtenir les informations détaillées d'un logement
+    à partir de son identifiant.
+    """
+
+    try:
+        bien = obtenir_bien_par_id(id_bien)
+
+        if bien is None:
+            return {
+                "erreur": "BIEN_INTROUVABLE",
+                "message": f"Aucun logement trouvé avec l'identifiant {id_bien}."
+            }
+
+        return {
+            "id": bien[0],
+            "type_bien": bien[1],
+            "quartier": bien[2],
+            "adresse": bien[3],
+            "loyer": bien[4],
+            "nombre_pieces": bien[5],
+            "disponible": bool(bien[6])
+        }
+
+    except Exception as erreur:
+        return {
+            "erreur": "ECHEC_DETAIL",
+            "message": str(erreur)
+        }
+
+
+@mcp.resource("agence://informations")
+def informations_agence() -> str:
+    """
+    Informations générales sur l'agence immobilière.
+    """
+
+    return """
+    INFORMATIONS SUR L'AGENCE IMMOBILIÈRE
+
+    Horaires de visite :
+    À compléter avec les horaires de l'agence.
+
+    Zones couvertes :
+    À compléter avec les quartiers desservis.
+
+    Conditions de location :
+    À compléter avec les conditions de l'agence.
+    """
+
+
+if __name__ == "__main__":
+    mcp.run()
