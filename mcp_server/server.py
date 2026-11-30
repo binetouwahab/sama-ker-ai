@@ -95,6 +95,8 @@ def detail_bien(id_bien: int) -> dict:
 @mcp.resource("agence://informations")
 
 @mcp.resource("agence://informations")
+
+@mcp.resource("agence://informations")
 def informations_agence() -> str:
     """
     Informations générales sur l'agence immobilière.
@@ -110,11 +112,18 @@ def informations_agence() -> str:
     Les visites se font uniquement sur rendez-vous.
 
     Zones couvertes :
-    À compléter avec les quartiers desservis.
+    Almadies, Mermoz, Sacré-Cœur, Ouakam,
+    Ngor et Liberté 6.
 
     Conditions de location :
-    À compléter avec les conditions de l'agence.
+    - Fournir une pièce d'identité valide.
+    - Un mois de loyer à l'avance.
+    - Une caution équivalente à un mois de loyer.
+    - Des frais d'agence équivalents à un demi-mois de loyer.
     """
+
+
+
 
 if __name__ == "__main__":
     mcp.run()
