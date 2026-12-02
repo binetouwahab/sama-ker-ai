@@ -3,10 +3,11 @@ from datetime import date
 
 from langchain_core.tools import tool
 from langgraph.types import interrupt
-
 from agent.calendar_service import (
     creer_rendez_vous,
-    lister_creneaux_libres
+    lister_creneaux_libres,
+    modifier_rendez_vous,
+    annuler_rendez_vous
 )
 
 @tool
@@ -70,4 +71,82 @@ def rechercher_creneaux_visite(
         date_debut=debut,
         date_fin=fin,
         numero_conseiller=numero_conseiller
+    )
+
+
+
+@tool
+def modifier_visite_avec_validation(
+    numero_conseiller: int,
+    event_id: str,
+    nouveau_debut: str
+) -> str:
+    """
+    Demander une validation humaine avant de déplacer
+    un rendez-vous existant dans Google Calendar.
+    """
+
+    # 1. Mettre l'agent en pause pour demander l'autorisation
+    decision = interrupt({
+        "message": "Une modification de rendez-vous est demandée.",
+        "conseiller": numero_conseiller,
+        "identifiant_rendez_vous": event_id,
+        "nouveau_debut": nouveau_debut,
+        "question": "Autorisez-vous le déplacement de ce rendez-vous ?"
+    })
+
+    # 2. Vérifier la décision humaine
+    if not isinstance(decision, dict) or decision.get("approuve") is not True:
+        return (
+            "La modification a été refusée. "
+            "Le rendez-vous reste inchangé."
+        )
+
+    # 3. Modifier uniquement après approbation
+    resultat = modifier_rendez_vous(
+        numero_conseiller=numero_conseiller,
+        event_id=event_id,
+        nouveau_debut=nouveau_debut
+    )
+
+    return (
+        f"Rendez-vous modifié avec succès : {resultat['titre']}. "
+        f"Nouveau début : {resultat['debut']}. "
+        f"Nouvelle fin : {resultat['fin']}."
+    )
+
+
+@tool
+def annuler_visite_avec_validation(
+    numero_conseiller: int,
+    event_id: str
+) -> str:
+    """
+    Demander une validation humaine avant d'annuler
+    un rendez-vous dans Google Calendar.
+    """
+
+    # 1. Demander l'autorisation humaine
+    decision = interrupt({
+        "message": "Une annulation de rendez-vous est demandée.",
+        "conseiller": numero_conseiller,
+        "identifiant_rendez_vous": event_id,
+        "question": "Autorisez-vous l'annulation de ce rendez-vous ?"
+    })
+
+    # 2. Vérifier la décision
+    if not isinstance(decision, dict) or decision.get("approuve") is not True:
+        return (
+            "L'annulation a été refusée. "
+            "Le rendez-vous reste inchangé."
+        )
+
+    # 3. Annuler uniquement après approbation
+    resultat = annuler_rendez_vous(
+        numero_conseiller=numero_conseiller,
+        event_id=event_id
+    )
+
+    return (
+        f"Rendez-vous annulé avec succès : {resultat['titre']}."
     )

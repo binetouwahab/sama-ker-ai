@@ -4,7 +4,9 @@ from langgraph.types import Command
 from langgraph.checkpoint.memory import InMemorySaver
 from agent.outils_calendar import (
     rechercher_creneaux_visite,
-    reserver_visite_avec_validation
+    reserver_visite_avec_validation,
+    modifier_visite_avec_validation,
+    annuler_visite_avec_validation
 )
 
 from langchain_core.messages import SystemMessage, HumanMessage
@@ -38,7 +40,9 @@ OUTILS = asyncio.run(charger_outils_mcp())
 # Ajouter les outils de gestion des visites
 OUTILS.extend([
     rechercher_creneaux_visite,
-    reserver_visite_avec_validation
+    reserver_visite_avec_validation,
+    modifier_visite_avec_validation,
+    annuler_visite_avec_validation
 ])
 
 
@@ -114,6 +118,31 @@ RÈGLES DE GESTION DES VISITES :
     avant que l'outil ait réussi à créer le rendez-vous.
 
 19. Ne contourne jamais la validation humaine.
+
+20. Lorsqu'un client souhaite déplacer un rendez-vous existant,
+    utilise modifier_visite_avec_validation.
+
+21. Avant la modification, assure-toi de connaître
+    le numéro du conseiller, l'identifiant du rendez-vous
+    et le nouveau créneau souhaité.
+
+22. Ne modifie jamais un rendez-vous sans validation humaine.
+
+23. Si la modification est refusée, indique au client
+    que son rendez-vous reste inchangé.
+
+24. Ne prétends jamais qu'un rendez-vous a été modifié
+    avant que l'outil confirme la réussite de l'opération.
+
+25. Si le client souhaite annuler un rendez-vous existant, utilise l'outil annuler_visite_avec_validation.
+
+26. Avant l'annulation, assure-toi de connaître le numéro du conseiller et l'identifiant du rendez-vous.
+
+27. Ne procède jamais à une annulation sans validation humaine.
+
+28. Si l'annulation est refusée, indique que le rendez-vous reste inchangé.
+
+29. Ne confirme jamais une annulation avant que l'outil ait confirmé sa réussite.
 """
 
 
