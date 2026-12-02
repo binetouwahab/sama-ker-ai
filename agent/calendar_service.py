@@ -87,3 +87,40 @@ if __name__ == "__main__":
 
     for agenda in agendas:
         print(f"- {agenda['summary']} | ID : {agenda['id']}")
+
+
+
+
+def creer_agendas_conseillers():
+    """Crée les trois agendas s'ils n'existent pas déjà."""
+
+    service = obtenir_service_calendar()
+
+    noms_agendas = [
+        "Amina - Sama Ker",
+        "Mamadou - Sama Ker",
+        "Binetou - Sama Ker",
+    ]
+
+    agendas_existants = lister_agendas()
+
+    noms_existants = {
+        agenda["summary"] for agenda in agendas_existants
+    }
+
+    for nom in noms_agendas:
+
+        if nom in noms_existants:
+            print(f"Agenda déjà existant : {nom}")
+            continue
+
+        nouvel_agenda = {
+            "summary": nom,
+            "timeZone": "Africa/Dakar"
+        }
+
+        agenda = service.calendars().insert(
+            body=nouvel_agenda
+        ).execute()
+
+        print(f"Agenda créé : {agenda['summary']}")
