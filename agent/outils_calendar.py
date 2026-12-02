@@ -4,6 +4,9 @@ from langgraph.types import interrupt
 
 from agent.calendar_service import creer_rendez_vous
 
+from datetime import date
+
+from agent.calendar_service import lister_creneaux_libres
 
 @tool
 def reserver_visite_avec_validation(
@@ -43,4 +46,27 @@ def reserver_visite_avec_validation(
         f"Rendez-vous créé avec succès : {resultat['titre']}. "
         f"Début : {resultat['debut']}. "
         f"Fin : {resultat['fin']}."
+    )
+
+
+
+
+@tool
+def rechercher_creneaux_visite(
+    date_debut: str,
+    date_fin: str,
+    numero_conseiller: int
+) -> list:
+    """
+    Rechercher les créneaux libres d'un conseiller
+    entre deux dates au format AAAA-MM-JJ.
+    """
+
+    debut = date.fromisoformat(date_debut)
+    fin = date.fromisoformat(date_fin)
+
+    return lister_creneaux_libres(
+        date_debut=debut,
+        date_fin=fin,
+        numero_conseiller=numero_conseiller
     )
