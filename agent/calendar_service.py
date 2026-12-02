@@ -257,3 +257,97 @@ def lister_creneaux_libres(
 
 
 
+
+def creer_rendez_vous(
+    numero_conseiller: int,
+    debut: str,
+    nom_client: str,
+    adresse_bien: str
+):
+    """Crée un rendez-vous de visite dans l'agenda d'un conseiller."""
+
+    # Récupérer l'agenda du conseiller
+    calendar_id = obtenir_id_agenda_conseiller(numero_conseiller)
+
+    # Convertir la date reçue en objet datetime
+    debut_visite = datetime.fromisoformat(debut)
+
+    # Vérifier que la date contient un fuseau horaire
+    if debut_visite.tzinfo is None:
+        raise ValueError("La date doit contenir un fuseau horaire.")
+
+    debut_visite = debut_visite.astimezone(TIMEZONE)
+
+    # Calculer automatiquement la fin de la visite
+    fin_visite = debut_visite + DUREE_VISITE
+
+    # Vérifier les horaires autorisés
+    if debut_visite.weekday() == 6:
+        raise ValueError("Les visites ne sont pas autorisées le dimanche.")
+
+    if debut_visite.time().replace(tzinfo=None) < HEURE_DEBUT:
+        raise ValueError("Les visites commencent à 9 h.")
+
+    if fin_visite.time().replace(tzinfo=None) > HEURE_FIN:
+        raise ValueError("Les visites doivent se terminer avant 18 h.")
+
+    # Vérifier que l'heure de début respecte les intervalles de 15 minutes
+    if debut_visite.minute % 15 != 0 or debut_visite.second != 0:
+        raise ValueError("L'heure doit être un multiple de 15 minutes.")
+
+    service = obtenir_service_calendar()
+
+    # Vérifier une dernière fois que le créneau est libre
+    disponibilite = service.freebusy().query(
+        body={
+            "timeMin": debut_visite.isoformat(),
+            "timeMax": fin_visite.isoformat(),
+            "timeZone": "Africa/Dakar",
+            "items": [{"id": calendar_id}]
+        }
+    ).execute()
+
+    periodes_occupees = disponibilite["calendars"][calendar_id].get(
+        "busy", []
+    )
+
+    if periodes_occupees:
+        raise ValueError(
+            "Ce créneau n'est plus disponible pour ce conseiller."
+        )
+
+    # Préparer les informations du rendez-vous
+    evenement = {
+        "summary": f"Visite immobilière - {nom_client}",
+        "location": adresse_bien,
+        "description": (
+            f"Client : {nom_client}\n"
+            f"Conseiller : {numero_conseiller}\n"
+            f"Adresse du logement : {adresse_bien}"
+        ),
+        "start": {
+            "dateTime": debut_visite.isoformat(),
+            "timeZone": "Africa/Dakar"
+        },
+        "end": {
+            "dateTime": fin_visite.isoformat(),
+            "timeZone": "Africa/Dakar"
+        }
+    }
+
+    # Enregistrer le rendez-vous dans Google Calendar
+    resultat = service.events().insert(
+        calendarId=calendar_id,
+        body=evenement
+    ).execute()
+
+    return {
+        "id": resultat["id"],
+        "lien": resultat.get("htmlLink"),
+        "titre": resultat["summary"],
+        "debut": debut_visite.isoformat(),
+        "fin": fin_visite.isoformat()
+    }
+
+
+
