@@ -166,8 +166,8 @@ agent = graphe.compile(checkpointer=memoire)
 
 
 def executer_agent(
-    question: str,
-    thread_id: str = "conversation-1",
+    thread_id: str,
+    question: str | None = None,
     approbation: bool | None = None,
     max_etapes: int = 8
 ):
@@ -178,6 +178,12 @@ def executer_agent(
         }
 
         if approbation is None:
+            if not question:
+                return {
+                    "statut": "erreur",
+                    "message": "Une question est nécessaire pour démarrer."
+                }
+
             resultat = asyncio.run(
                 agent.ainvoke(
                     {"messages": [HumanMessage(content=question)]},
@@ -192,7 +198,6 @@ def executer_agent(
                 )
             )
 
-        # Vérifier si le graphe est en pause
         etat = agent.get_state(configuration)
 
         if etat.interrupts:

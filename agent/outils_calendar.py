@@ -1,12 +1,13 @@
 
+from datetime import date
+
 from langchain_core.tools import tool
 from langgraph.types import interrupt
 
-from agent.calendar_service import creer_rendez_vous
-
-from datetime import date
-
-from agent.calendar_service import lister_creneaux_libres
+from agent.calendar_service import (
+    creer_rendez_vous,
+    lister_creneaux_libres
+)
 
 @tool
 def reserver_visite_avec_validation(
