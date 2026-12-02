@@ -501,3 +501,78 @@ def annuler_rendez_vous(
         "titre": evenement["summary"],
         "statut": "annulé"
     }
+
+
+def rechercher_rendez_vous(
+    numero_conseiller: int,
+    date_debut: str,
+    date_fin: str,
+    nom_client: str | None = None
+):
+    """
+    Recherche les rendez-vous d'un conseiller sur une période.
+
+    Le nom du client est facultatif.
+    """
+
+    # 1. Récupérer l'agenda du conseiller
+    calendar_id = obtenir_id_agenda_conseiller(numero_conseiller)
+
+    # 2. Convertir les dates reçues
+    debut_periode = datetime.fromisoformat(date_debut)
+    fin_periode = datetime.fromisoformat(date_fin)
+
+    # 3. Vérifier les fuseaux horaires
+    if debut_periode.tzinfo is None or fin_periode.tzinfo is None:
+        raise ValueError("Les dates doivent contenir un fuseau horaire.")
+
+    debut_periode = debut_periode.astimezone(TIMEZONE)
+    fin_periode = fin_periode.astimezone(TIMEZONE)
+
+    if fin_periode <= debut_periode:
+        raise ValueError("La date de fin doit être après la date de début.")
+
+    # 4. Se connecter à Google Calendar
+    service = obtenir_service_calendar()
+
+    # 5. Récupérer les événements de la période
+    resultat = service.events().list(
+        calendarId=calendar_id,
+        timeMin=debut_periode.isoformat(),
+        timeMax=fin_periode.isoformat(),
+        singleEvents=True,
+        orderBy="startTime",
+        maxResults=2500
+    ).execute()
+
+    evenements = resultat.get("items", [])
+
+    rendez_vous = []
+
+    # 6. Parcourir les événements trouvés
+    for evenement in evenements:
+
+        # Ignorer les rendez-vous annulés
+        if evenement.get("status") == "cancelled":
+            continue
+
+        titre = evenement.get("summary", "")
+
+        # 7. Filtrer selon le nom du client, si fourni
+        if nom_client and nom_client.casefold() not in titre.casefold():
+            continue
+
+        debut = evenement.get("start", {})
+        fin = evenement.get("end", {})
+
+        rendez_vous.append({
+            "id": evenement["id"],
+            "titre": titre,
+            "debut": debut.get("dateTime", debut.get("date")),
+            "fin": fin.get("dateTime", fin.get("date")),
+            "adresse": evenement.get("location", ""),
+            "lien": evenement.get("htmlLink"),
+            "conseiller": numero_conseiller
+        })
+
+    return rendez_vous

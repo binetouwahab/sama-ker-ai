@@ -6,7 +6,8 @@ from agent.outils_calendar import (
     rechercher_creneaux_visite,
     reserver_visite_avec_validation,
     modifier_visite_avec_validation,
-    annuler_visite_avec_validation
+    annuler_visite_avec_validation,
+    rechercher_rendez_vous_visite
 )
 
 from langchain_core.messages import SystemMessage, HumanMessage
@@ -143,6 +144,20 @@ RÈGLES DE GESTION DES VISITES :
 28. Si l'annulation est refusée, indique que le rendez-vous reste inchangé.
 
 29. Ne confirme jamais une annulation avant que l'outil ait confirmé sa réussite.
+
+30. Si le client souhaite retrouver, modifier ou annuler un rendez-vous, utilise d'abord rechercher_rendez_vous_visite.
+
+31. Pour rechercher un rendez-vous, tu dois connaître le numéro du conseiller et une période de recherche précise.
+
+32. Utilise le nom du client comme filtre lorsqu'il est disponible.
+
+33. Si plusieurs rendez-vous correspondent à la recherche, demande au client de préciser celui qu'il souhaite retrouver.
+
+34. Si aucun rendez-vous ne correspond, informe le client que tu n'as pas trouvé de rendez-vous correspondant.
+
+35. Utilise l'identifiant event_id retourné par la recherche pour modifier ou annuler le rendez-vous.
+
+36. Ne modifie ou n'annule jamais un rendez-vous sans validation humaine.
 """
 
 

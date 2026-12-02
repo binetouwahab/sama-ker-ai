@@ -285,3 +285,134 @@ def test_refuser_annulation_deja_effectuee(monkeypatch):
         )
 
     service.events.return_value.delete.assert_not_called()
+
+
+
+def test_rechercher_rendez_vous_avec_succes(monkeypatch):
+    evenement = {
+        "id": "event-123",
+        "summary": "Visite immobilière - Mamadou",
+        "start": {
+            "dateTime": "2026-12-03T10:00:00+00:00"
+        },
+        "end": {
+            "dateTime": "2026-12-03T10:45:00+00:00"
+        },
+        "location": "Mermoz",
+        "htmlLink": "https://calendar.google.com/event-123",
+        "status": "confirmed"
+    }
+
+    service_mock = MagicMock()
+
+    service_mock.events.return_value.list.return_value.execute.return_value = {
+        "items": [evenement]
+    }
+
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_id_agenda_conseiller",
+        lambda numero: "agenda-test"
+    )
+
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_service_calendar",
+        lambda: service_mock
+    )
+
+    resultat = calendrier.rechercher_rendez_vous(
+        1,
+        "2026-12-03T00:00:00+00:00",
+        "2026-12-04T00:00:00+00:00"
+    )
+
+    assert len(resultat) == 1
+    assert resultat[0]["id"] == "event-123"
+    assert resultat[0]["titre"] == "Visite immobilière - Mamadou"
+    assert resultat[0]["adresse"] == "Mermoz"
+
+
+def test_rechercher_rendez_vous_filtrer_par_nom(monkeypatch):
+    evenements = [
+        {
+            "id": "event-123",
+            "summary": "Visite immobilière - Mamadou",
+            "start": {"dateTime": "2026-12-03T10:00:00+00:00"},
+            "end": {"dateTime": "2026-12-03T10:45:00+00:00"},
+            "status": "confirmed"
+        },
+        {
+            "id": "event-456",
+            "summary": "Visite immobilière - Awa",
+            "start": {"dateTime": "2026-12-03T11:00:00+00:00"},
+            "end": {"dateTime": "2026-12-03T11:45:00+00:00"},
+            "status": "confirmed"
+        }
+    ]
+
+    service_mock = MagicMock()
+
+    service_mock.events.return_value.list.return_value.execute.return_value = {
+        "items": evenements
+    }
+
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_id_agenda_conseiller",
+        lambda numero: "agenda-test"
+    )
+
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_service_calendar",
+        lambda: service_mock
+    )
+
+    resultat = calendrier.rechercher_rendez_vous(
+        1,
+        "2026-12-03T00:00:00+00:00",
+        "2026-12-04T00:00:00+00:00",
+        nom_client="Mamadou"
+    )
+
+    assert len(resultat) == 1
+    assert resultat[0]["id"] == "event-123"
+
+
+def test_rechercher_rendez_vous_ignore_annules(monkeypatch):
+    evenements = [
+        {
+            "id": "event-123",
+            "summary": "Visite immobilière - Mamadou",
+            "start": {"dateTime": "2026-12-03T10:00:00+00:00"},
+            "end": {"dateTime": "2026-12-03T10:45:00+00:00"},
+            "status": "cancelled"
+        }
+    ]
+
+    service_mock = MagicMock()
+
+    service_mock.events.return_value.list.return_value.execute.return_value = {
+        "items": evenements
+    }
+
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_id_agenda_conseiller",
+        lambda numero: "agenda-test"
+    )
+
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_service_calendar",
+        lambda: service_mock
+    )
+
+    resultat = calendrier.rechercher_rendez_vous(
+        1,
+        "2026-12-03T00:00:00+00:00",
+        "2026-12-04T00:00:00+00:00"
+    )
+
+    assert resultat == []

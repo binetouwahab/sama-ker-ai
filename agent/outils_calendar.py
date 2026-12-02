@@ -7,7 +7,8 @@ from agent.calendar_service import (
     creer_rendez_vous,
     lister_creneaux_libres,
     modifier_rendez_vous,
-    annuler_rendez_vous
+    annuler_rendez_vous,
+    rechercher_rendez_vous
 )
 
 @tool
@@ -73,6 +74,28 @@ def rechercher_creneaux_visite(
         numero_conseiller=numero_conseiller
     )
 
+
+
+@tool
+def rechercher_rendez_vous_visite(
+    numero_conseiller: int,
+    date_debut: str,
+    date_fin: str,
+    nom_client: str = ""
+) -> list:
+    """
+    Rechercher les rendez-vous d'un conseiller sur une période.
+
+    Le nom du client est facultatif.
+    Les dates doivent contenir un fuseau horaire.
+    """
+
+    return rechercher_rendez_vous(
+        numero_conseiller=numero_conseiller,
+        date_debut=date_debut,
+        date_fin=date_fin,
+        nom_client=nom_client or None
+    )
 
 
 @tool
