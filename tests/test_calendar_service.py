@@ -221,3 +221,67 @@ def test_refuser_modification_si_creneau_occupe(monkeypatch):
         )
 
     service.events.return_value.update.assert_not_called()
+
+
+
+def test_annuler_rendez_vous_avec_succes(monkeypatch):
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_id_agenda_conseiller",
+        lambda numero: "agenda-test"
+    )
+
+    service = MagicMock()
+
+    service.events.return_value.get.return_value.execute.return_value = {
+        "id": "evenement-123",
+        "summary": "Visite immobilière - Client Test",
+        "status": "confirmed"
+    }
+
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_service_calendar",
+        lambda: service
+    )
+
+    resultat = calendrier.annuler_rendez_vous(
+        numero_conseiller=1,
+        event_id="evenement-123"
+    )
+
+    assert resultat["id"] == "evenement-123"
+    assert resultat["titre"] == "Visite immobilière - Client Test"
+    assert resultat["statut"] == "annulé"
+
+    service.events.return_value.delete.assert_called_once()
+
+
+def test_refuser_annulation_deja_effectuee(monkeypatch):
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_id_agenda_conseiller",
+        lambda numero: "agenda-test"
+    )
+
+    service = MagicMock()
+
+    service.events.return_value.get.return_value.execute.return_value = {
+        "id": "evenement-123",
+        "summary": "Visite immobilière - Client Test",
+        "status": "cancelled"
+    }
+
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_service_calendar",
+        lambda: service
+    )
+
+    with pytest.raises(ValueError):
+        calendrier.annuler_rendez_vous(
+            numero_conseiller=1,
+            event_id="evenement-123"
+        )
+
+    service.events.return_value.delete.assert_not_called()
