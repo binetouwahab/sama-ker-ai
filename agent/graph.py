@@ -1,5 +1,8 @@
 
 import asyncio
+from langgraph.types import Command
+from langgraph.checkpoint.memory import InMemorySaver
+from agent.outils_calendar import reserver_visite_avec_validation
 
 from langchain_core.messages import SystemMessage, HumanMessage
 from langchain.mcp import MCPAdapter
@@ -29,6 +32,9 @@ async def charger_outils_mcp():
 
 # Récupérer les outils au démarrage de l'agent
 OUTILS = asyncio.run(charger_outils_mcp())
+
+# Ajouter l'outil de réservation avec validation humaine
+OUTILS.append(reserver_visite_avec_validation)
 
 
 # 3. CONNEXION DU MODÈLE AUX OUTILS MCP
@@ -125,28 +131,66 @@ graphe.add_edge("outils", "agent")
 
 # 7. COMPILATION DE L'AGENT
 
-agent = graphe.compile()
+# Conserver l'état du graphe pour permettre sa reprise
+memoire = InMemorySaver()
+
+agent = graphe.compile(checkpointer=memoire)
 
 
 # 8. FONCTION D'EXÉCUTION
 
-def executer_agent(question: str, max_etapes: int = 8) -> str:
-    try:
-        resultat = asyncio.run(
-            agent.ainvoke(
-                {"messages": [HumanMessage(content=question)]},
-                config={"recursion_limit": max_etapes}
-            )
-        )
 
-        return resultat["messages"][-1].content
+
+def executer_agent(
+    question: str,
+    thread_id: str = "conversation-1",
+    approbation: bool | None = None,
+    max_etapes: int = 8
+):
+    try:
+        configuration = {
+            "configurable": {"thread_id": thread_id},
+            "recursion_limit": max_etapes
+        }
+
+        if approbation is None:
+            resultat = asyncio.run(
+                agent.ainvoke(
+                    {"messages": [HumanMessage(content=question)]},
+                    config=configuration
+                )
+            )
+        else:
+            resultat = asyncio.run(
+                agent.ainvoke(
+                    Command(resume={"approuve": approbation}),
+                    config=configuration
+                )
+            )
+
+        # Vérifier si le graphe est en pause
+        etat = agent.get_state(configuration)
+
+        if etat.interrupts:
+            return {
+                "statut": "validation_requise",
+                "demande": etat.interrupts[0].value
+            }
+
+        return {
+            "statut": "termine",
+            "reponse": resultat["messages"][-1].content
+        }
 
     except GraphRecursionError:
-        return "La recherche a dépassé le nombre maximum d'étapes."
+        return {
+            "statut": "erreur",
+            "message": "La recherche a dépassé le nombre maximum d'étapes."
+        }
 
     except Exception as erreur:
-        if "429" in str(erreur) or "RESOURCE_EXHAUSTED" in str(erreur):
-            return "Le quota de requêtes du modèle IA est atteint."
-
         print(f"Erreur technique : {erreur}")
-        return "Une erreur technique est survenue."
+        return {
+            "statut": "erreur",
+            "message": "Une erreur technique est survenue."
+        }
