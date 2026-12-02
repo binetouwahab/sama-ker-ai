@@ -4,3 +4,8 @@ langchain-groq
 python-dotenv
 pytest
 mcp[cli]>=1.28,<2
+
+# Intégration Google Calendar et OAuth
+google-api-python-client
+google-auth-httplib2
+google-auth-oauthlib
