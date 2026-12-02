@@ -351,3 +351,153 @@ def creer_rendez_vous(
 
 
 
+
+def modifier_rendez_vous(
+    numero_conseiller: int,
+    event_id: str,
+    nouveau_debut: str
+):
+    """Déplace un rendez-vous existant vers un nouveau créneau."""
+
+    if not event_id:
+        raise ValueError("L'identifiant du rendez-vous est obligatoire.")
+
+    calendar_id = obtenir_id_agenda_conseiller(numero_conseiller)
+
+    debut_visite = datetime.fromisoformat(nouveau_debut)
+
+    if debut_visite.tzinfo is None:
+        raise ValueError("La date doit contenir un fuseau horaire.")
+
+    debut_visite = debut_visite.astimezone(TIMEZONE)
+    fin_visite = debut_visite + DUREE_VISITE
+
+    # Vérifier les horaires autorisés
+    if debut_visite.weekday() == 6:
+        raise ValueError("Les visites ne sont pas autorisées le dimanche.")
+
+    if debut_visite.time().replace(tzinfo=None) < HEURE_DEBUT:
+        raise ValueError("Les visites commencent à 9 h.")
+
+    if fin_visite.time().replace(tzinfo=None) > HEURE_FIN:
+        raise ValueError("La visite doit se terminer avant 18 h.")
+
+    if (
+        debut_visite.minute % 15 != 0
+        or debut_visite.second != 0
+        or debut_visite.microsecond != 0
+    ):
+        raise ValueError("L'heure doit être un multiple de 15 minutes.")
+
+    service = obtenir_service_calendar()
+
+    # Récupérer le rendez-vous existant
+    evenement = service.events().get(
+        calendarId=calendar_id,
+        eventId=event_id
+    ).execute()
+
+    if evenement.get("status") == "cancelled":
+        raise ValueError("Ce rendez-vous a déjà été annulé.")
+
+    # Rechercher les événements qui occupent le nouveau créneau.
+    # On exclut le rendez-vous que nous sommes en train de déplacer.
+    evenements = service.events().list(
+        calendarId=calendar_id,
+        timeMin=debut_visite.isoformat(),
+        timeMax=fin_visite.isoformat(),
+        singleEvents=True,
+        maxResults=2500
+    ).execute()
+
+    for autre_evenement in evenements.get("items", []):
+
+        if autre_evenement["id"] == event_id:
+            continue
+
+        debut_autre = autre_evenement["start"]
+
+        # Un événement sur toute la journée bloque le créneau.
+        if "date" in debut_autre:
+            raise ValueError("Ce créneau est déjà occupé.")
+
+        debut_autre = datetime.fromisoformat(
+            debut_autre["dateTime"].replace("Z", "+00:00")
+        ).astimezone(TIMEZONE)
+
+        fin_autre = datetime.fromisoformat(
+            autre_evenement["end"]["dateTime"].replace(
+                "Z", "+00:00"
+            )
+        ).astimezone(TIMEZONE)
+
+        # Vérifier le chevauchement des horaires
+        if debut_visite < fin_autre and fin_visite > debut_autre:
+            raise ValueError("Ce nouveau créneau est déjà occupé.")
+
+    # Modifier uniquement les horaires du rendez-vous existant
+    evenement["start"] = {
+        "dateTime": debut_visite.isoformat(),
+        "timeZone": "Africa/Dakar"
+    }
+
+    evenement["end"] = {
+        "dateTime": fin_visite.isoformat(),
+        "timeZone": "Africa/Dakar"
+    }
+
+    resultat = service.events().update(
+        calendarId=calendar_id,
+        eventId=event_id,
+        body=evenement
+    ).execute()
+
+    return {
+        "id": resultat["id"],
+        "titre": resultat["summary"],
+        "debut": debut_visite.isoformat(),
+        "fin": fin_visite.isoformat(),
+        "lien": resultat.get("htmlLink")
+    }
+
+
+
+def annuler_rendez_vous(
+    numero_conseiller: int,
+    event_id: str
+):
+    """Annule un rendez-vous existant dans Google Calendar."""
+
+    # 1. Vérifier l'identifiant du rendez-vous
+    if not event_id:
+        raise ValueError(
+            "L'identifiant du rendez-vous est obligatoire."
+        )
+
+    # 2. Récupérer l'agenda du conseiller
+    calendar_id = obtenir_id_agenda_conseiller(numero_conseiller)
+
+    service = obtenir_service_calendar()
+
+    # 3. Vérifier que le rendez-vous existe
+    evenement = service.events().get(
+        calendarId=calendar_id,
+        eventId=event_id
+    ).execute()
+
+    # 4. Vérifier qu'il n'est pas déjà annulé
+    if evenement.get("status") == "cancelled":
+        raise ValueError("Ce rendez-vous a déjà été annulé.")
+
+    # 5. Supprimer le rendez-vous de Google Calendar
+    service.events().delete(
+        calendarId=calendar_id,
+        eventId=event_id
+    ).execute()
+
+    # 6. Retourner une confirmation
+    return {
+        "id": event_id,
+        "titre": evenement["summary"],
+        "statut": "annulé"
+    }
