@@ -78,6 +78,7 @@ def test_creer_rendez_vous_sans_appel_google_reel(monkeypatch):
 import pytest
 
 
+
 def test_refuser_rendez_vous_sur_creneau_occupe(monkeypatch):
     monkeypatch.setattr(
         calendrier,
@@ -115,3 +116,108 @@ def test_refuser_rendez_vous_sur_creneau_occupe(monkeypatch):
         )
 
     service.events.return_value.insert.assert_not_called()
+
+
+def test_modifier_rendez_vous_avec_succes(monkeypatch):
+    """Vérifie le déplacement d'un rendez-vous existant."""
+
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_id_agenda_conseiller",
+        lambda numero: "agenda-test"
+    )
+
+    service = MagicMock()
+
+    # Simuler le rendez-vous qui existe déjà
+    service.events.return_value.get.return_value.execute.return_value = {
+        "id": "evenement-123",
+        "summary": "Visite immobilière - Client Test",
+        "status": "confirmed",
+        "start": {"dateTime": "2026-12-03T16:00:00+00:00"},
+        "end": {"dateTime": "2026-12-03T16:45:00+00:00"}
+    }
+
+    # Google retrouve le rendez-vous à déplacer
+    service.events.return_value.list.return_value.execute.return_value = {
+        "items": [
+            {"id": "evenement-123"}
+        ]
+    }
+
+    # Simuler la réponse de Google après modification
+    service.events.return_value.update.return_value.execute.return_value = {
+        "id": "evenement-123",
+        "summary": "Visite immobilière - Client Test",
+        "htmlLink": "https://calendar.google.com/event-test"
+    }
+
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_service_calendar",
+        lambda: service
+    )
+
+    resultat = calendrier.modifier_rendez_vous(
+        numero_conseiller=1,
+        event_id="evenement-123",
+        nouveau_debut="2026-12-03T17:00:00+00:00"
+    )
+
+    assert resultat["id"] == "evenement-123"
+    assert resultat["debut"] == "2026-12-03T17:00:00+00:00"
+    assert resultat["fin"] == "2026-12-03T17:45:00+00:00"
+
+    service.events.return_value.update.assert_called_once()
+
+
+def test_refuser_modification_si_creneau_occupe(monkeypatch):
+    """Vérifie qu'un rendez-vous ne peut pas être déplacé sur un créneau occupé."""
+
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_id_agenda_conseiller",
+        lambda numero: "agenda-test"
+    )
+
+    service = MagicMock()
+
+    # Le rendez-vous que nous voulons déplacer
+    service.events.return_value.get.return_value.execute.return_value = {
+        "id": "evenement-123",
+        "summary": "Visite immobilière - Client Test",
+        "status": "confirmed",
+        "start": {"dateTime": "2026-12-03T16:00:00+00:00"},
+        "end": {"dateTime": "2026-12-03T16:45:00+00:00"}
+    }
+
+    # Un autre rendez-vous occupe le nouvel horaire
+    service.events.return_value.list.return_value.execute.return_value = {
+        "items": [
+            {"id": "evenement-123"},
+            {
+                "id": "autre-evenement",
+                "start": {
+                    "dateTime": "2026-12-03T17:00:00+00:00"
+                },
+                "end": {
+                    "dateTime": "2026-12-03T17:45:00+00:00"
+                }
+            }
+        ]
+    }
+
+    monkeypatch.setattr(
+        calendrier,
+        "obtenir_service_calendar",
+        lambda: service
+    )
+
+    with pytest.raises(ValueError):
+        calendrier.modifier_rendez_vous(
+            numero_conseiller=1,
+            event_id="evenement-123",
+            nouveau_debut="2026-12-03T17:00:00+00:00"
+        )
+
+    service.events.return_value.update.assert_not_called()
