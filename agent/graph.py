@@ -2,7 +2,10 @@
 import asyncio
 from langgraph.types import Command
 from langgraph.checkpoint.memory import InMemorySaver
-from agent.outils_calendar import reserver_visite_avec_validation
+from agent.outils_calendar import (
+    rechercher_creneaux_visite,
+    reserver_visite_avec_validation
+)
 
 from langchain_core.messages import SystemMessage, HumanMessage
 from langchain.mcp import MCPAdapter
@@ -30,11 +33,13 @@ async def charger_outils_mcp():
         return outils
 
 
-# Récupérer les outils au démarrage de l'agent
 OUTILS = asyncio.run(charger_outils_mcp())
 
-# Ajouter l'outil de réservation avec validation humaine
-OUTILS.append(reserver_visite_avec_validation)
+# Ajouter les outils de gestion des visites
+OUTILS.extend([
+    rechercher_creneaux_visite,
+    reserver_visite_avec_validation
+])
 
 
 # 3. CONNEXION DU MODÈLE AUX OUTILS MCP
@@ -90,6 +95,25 @@ RÈGLES DE COMMUNICATION :
 
 13. Après avoir reçu les résultats de recherche,
     présente directement les logements au client.
+
+RÈGLES DE GESTION DES VISITES :
+
+14. Lorsqu'un client souhaite organiser une visite,
+    utilise rechercher_creneaux_visite pour consulter
+    les disponibilités réelles.
+
+15. Ne propose jamais un créneau inventé.
+
+16. Demande les informations nécessaires au client :
+    son nom, le logement concerné et le créneau choisi.
+
+17. Avant toute réservation, utilise
+    reserver_visite_avec_validation.
+
+18. Ne prétends jamais qu'une réservation est confirmée
+    avant que l'outil ait réussi à créer le rendez-vous.
+
+19. Ne contourne jamais la validation humaine.
 """
 
 
