@@ -1,6 +1,7 @@
 
 import json
 
+from agent.gmail_service import creer_brouillon_reponse
 from langchain_core.messages import SystemMessage, HumanMessage
 
 from agent.modele import obtenir_modele
@@ -196,3 +197,43 @@ def generer_reponse_email(criteres: dict, logements: list) -> str:
         raise ValueError("Le modèle n'a pas retourné un texte valide.")
 
     return reponse.content.strip()
+
+
+
+
+def traiter_demande_email(service, demande: dict) -> dict:
+    """
+    Traiter une demande reçue par Gmail et créer
+    un brouillon de réponse sans envoyer le message.
+    """
+
+    # 1. Extraire les critères du mail.
+    criteres = extraire_criteres_demande(
+        demande["contenu"]
+    )
+
+    # 2. Rechercher les logements correspondants.
+    logements = rechercher_logements_pour_demande(
+        criteres
+    )
+
+    # 3. Générer la réponse destinée au client.
+    texte_reponse = generer_reponse_email(
+        criteres,
+        logements
+    )
+
+    # 4. Créer le brouillon dans le fil Gmail d'origine.
+    brouillon = creer_brouillon_reponse(
+        service,
+        demande,
+        texte_reponse
+    )
+
+    return {
+        "id_brouillon": brouillon["id"],
+        "criteres": criteres,
+        "logements": logements,
+        "texte_reponse": texte_reponse,
+        "statut": "en attente de validation"
+    }
