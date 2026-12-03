@@ -71,3 +71,6 @@ def test_erreur_recherche_biens(monkeypatch, tmp_path):
 
     assert resultat["erreur"] == "ECHEC_RECHERCHE"
     assert "Erreur SQLite simulée" in resultat["message"]
+
+
+

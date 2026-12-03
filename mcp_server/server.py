@@ -1,5 +1,5 @@
 import argparse
-from mcp.server.fastmcp import FastMCP
+from fastmcp import FastMCP
 
 from database.database import (
     rechercher_biens as rechercher_biens_db,

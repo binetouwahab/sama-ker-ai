@@ -43,7 +43,8 @@ OUTILS.extend([
     rechercher_creneaux_visite,
     reserver_visite_avec_validation,
     modifier_visite_avec_validation,
-    annuler_visite_avec_validation
+    annuler_visite_avec_validation,
+    rechercher_rendez_vous_visite
 ])
 
 
