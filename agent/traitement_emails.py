@@ -1,5 +1,6 @@
 
 import json
+import re
 
 from agent.gmail_service import creer_brouillon_reponse
 from langchain_core.messages import SystemMessage, HumanMessage
@@ -76,14 +77,49 @@ def extraire_criteres_demande(contenu_email: str) -> dict:
     criteres = json.loads(contenu_json)
 
     champs_attendus = {
-        "type_bien",
-        "quartier",
-        "loyer_max",
-        "nombre_pieces"
+        "type_bien", "quartier", "loyer_max", "nombre_pieces"
     }
 
+    # Vérifier que le modèle a retourné exactement les champs attendus.
     if not isinstance(criteres, dict) or set(criteres) != champs_attendus:
         raise ValueError("Le modèle a retourné des critères invalides.")
+
+    # Vérifier le type de logement.
+    type_bien = criteres["type_bien"]
+
+    if type_bien is not None:
+        if not isinstance(type_bien, str):
+            raise ValueError("Le type de bien doit être un texte.")
+
+        type_bien = type_bien.lower().strip()
+
+        if type_bien not in {"appartement", "maison"}:
+            raise ValueError("Le type de bien est inconnu.")
+
+        criteres["type_bien"] = type_bien
+
+    # Vérifier le quartier.
+    quartier = criteres["quartier"]
+
+    if quartier is not None:
+        if not isinstance(quartier, str) or not quartier.strip() or len(quartier) > 100:
+            raise ValueError("Le quartier est invalide.")
+
+        criteres["quartier"] = quartier.strip()
+
+    # Vérifier le budget.
+    loyer = criteres["loyer_max"]
+
+    if loyer is not None:
+        if type(loyer) is not int or loyer <= 0:
+            raise ValueError("Le budget doit être un nombre entier positif.")
+
+    # Vérifier le nombre de pièces.
+    pieces = criteres["nombre_pieces"]
+
+    if pieces is not None:
+        if type(pieces) is not int or pieces <= 0:
+            raise ValueError("Le nombre de pièces doit être un entier positif.")
 
     return criteres
 
@@ -177,6 +213,15 @@ def generer_reponse_email(criteres: dict, logements: list) -> str:
     L'équipe Sama Kër Immobilier
 
     Retourne uniquement le texte de la réponse.
+
+    FORMAT OBLIGATOIRE :
+
+    - Utilise du texte brut.
+    - N'utilise jamais Markdown.
+    - N'utilise pas ** pour mettre des mots en gras.
+    - N'utilise pas de titres avec #.
+    - Tu peux utiliser des tirets simples pour présenter les logements.
+    - Conserve les sauts de ligne pour faciliter la lecture.
     """
 
     donnees = {
@@ -196,7 +241,13 @@ def generer_reponse_email(criteres: dict, logements: list) -> str:
     if not isinstance(reponse.content, str):
         raise ValueError("Le modèle n'a pas retourné un texte valide.")
 
-    return reponse.content.strip()
+    texte = reponse.content.strip()
+
+    # Supprimer les éventuelles marques Markdown.
+    texte = re.sub(r"\*\*(.*?)\*\*", r"\1", texte)
+    texte = re.sub(r"(?m)^#{1,6}\s*", "", texte)
+
+    return texte
 
 
 
