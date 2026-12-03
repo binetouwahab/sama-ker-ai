@@ -149,8 +149,9 @@ def lister_demandes_a_traiter(service):
 
 
 
+
 def creer_brouillon_reponse(service, demande, texte_reponse):
-    """Créer un brouillon de réponse dans le fil de discussion original."""
+    """Créer un brouillon et placer la demande en attente de validation."""
 
     message = MIMEText(texte_reponse, "plain", "utf-8")
 
@@ -184,6 +185,13 @@ def creer_brouillon_reponse(service, demande, texte_reponse):
         }
     ).execute()
 
+    changer_libelle_message(
+        service,
+        demande["id"],
+        "à traiter",
+        "en attente de validation"
+    )
+
     return brouillon
 
 
@@ -210,3 +218,56 @@ def changer_libelle_message(service, id_message, ancien_libelle, nouveau_libelle
             "addLabelIds": [id_nouveau]
         }
     ).execute()
+
+
+
+
+def envoyer_brouillon_valide(
+    service,
+    id_brouillon,
+    validation_humaine=False
+):
+    """Envoyer un brouillon uniquement après validation humaine."""
+
+    if validation_humaine is not True:
+        raise PermissionError(
+            "Envoi refusé : une validation humaine est obligatoire."
+        )
+
+    # Récupérer les informations du brouillon
+    brouillon = service.users().drafts().get(
+        userId="me",
+        id=id_brouillon
+    ).execute()
+
+    thread_id = brouillon["message"]["threadId"]
+
+    # Envoyer le brouillon
+    message_envoye = service.users().drafts().send(
+        userId="me",
+        body={
+            "id": id_brouillon
+        }
+    ).execute()
+
+    # Remplacer le libellé d'attente par le libellé répondu
+    id_attente = obtenir_ou_creer_libelle(
+        service,
+        "en attente de validation"
+    )
+
+    id_repondu = obtenir_ou_creer_libelle(
+        service,
+        "répondu"
+    )
+
+    service.users().threads().modify(
+        userId="me",
+        id=thread_id,
+        body={
+            "removeLabelIds": [id_attente],
+            "addLabelIds": [id_repondu]
+        }
+    ).execute()
+
+    return message_envoye
