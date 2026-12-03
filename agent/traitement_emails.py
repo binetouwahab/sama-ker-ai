@@ -85,3 +85,42 @@ def extraire_criteres_demande(contenu_email: str) -> dict:
         raise ValueError("Le modèle a retourné des critères invalides.")
 
     return criteres
+
+
+
+
+from database.database import rechercher_biens
+
+
+def rechercher_logements_pour_demande(criteres: dict) -> list:
+    """
+    Rechercher dans SQLite les logements correspondant
+    aux critères extraits de l'email.
+    """
+
+    # Vérifier qu'au moins un critère est renseigné.
+    if not any(valeur is not None for valeur in criteres.values()):
+        return []
+
+    biens = rechercher_biens(
+        type_bien=criteres["type_bien"],
+        quartier=criteres["quartier"],
+        loyer_max=criteres["loyer_max"],
+        nombre_pieces=criteres["nombre_pieces"],
+        disponible=1
+    )
+
+    resultats = []
+
+    for bien in biens:
+        resultats.append({
+            "id": bien[0],
+            "type_bien": bien[1],
+            "quartier": bien[2],
+            "adresse": bien[3],
+            "loyer": bien[4],
+            "nombre_pieces": bien[5],
+            "disponible": bool(bien[6])
+        })
+
+    return resultats
