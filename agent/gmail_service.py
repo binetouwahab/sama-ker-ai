@@ -1,4 +1,5 @@
 
+import base64
 from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
@@ -52,3 +53,91 @@ def obtenir_service_gmail():
     )
 
     return service
+
+
+
+def obtenir_ou_creer_libelle(service, nom_libelle):
+    """Récupérer un libellé Gmail ou le créer s'il n'existe pas."""
+
+    libelles = service.users().labels().list(
+        userId="me"
+    ).execute().get("labels", [])
+
+    for libelle in libelles:
+        if libelle["name"] == nom_libelle:
+            return libelle["id"]
+
+    nouveau_libelle = service.users().labels().create(
+        userId="me",
+        body={
+            "name": nom_libelle,
+            "labelListVisibility": "labelShow",
+            "messageListVisibility": "show"
+        }
+    ).execute()
+
+    return nouveau_libelle["id"]
+
+
+def extraire_corps_message(payload):
+    """Extraire le texte d'un email."""
+
+    if payload.get("mimeType") == "text/plain":
+        donnees = payload.get("body", {}).get("data")
+
+        if donnees:
+            contenu = base64.urlsafe_b64decode(donnees)
+            return contenu.decode("utf-8", errors="replace")
+
+    for partie in payload.get("parts", []):
+        contenu = extraire_corps_message(partie)
+
+        if contenu:
+            return contenu
+
+    return ""
+
+
+def lister_demandes_a_traiter(service):
+    """Lire les emails portant le libellé 'à traiter'."""
+
+    id_libelle = obtenir_ou_creer_libelle(
+        service,
+        "à traiter"
+    )
+
+    resultats = service.users().messages().list(
+        userId="me",
+        labelIds=[id_libelle],
+        maxResults=20
+    ).execute()
+
+    messages = resultats.get("messages", [])
+    demandes = []
+
+    for message in messages:
+        details = service.users().messages().get(
+            userId="me",
+            id=message["id"],
+            format="full"
+        ).execute()
+
+        entetes = details["payload"].get("headers", [])
+
+        informations = {
+            entete["name"].lower(): entete["value"]
+            for entete in entetes
+        }
+
+        demandes.append({
+            "id": details["id"],
+            "thread_id": details["threadId"],
+            "expediteur": informations.get("from", ""),
+            "sujet": informations.get("subject", ""),
+            "date": informations.get("date", ""),
+            "contenu": extraire_corps_message(
+                details["payload"]
+            )
+        })
+
+    return demandes
