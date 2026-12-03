@@ -35,7 +35,10 @@ FICHIER_CREDENTIALS = BASE_DIR / "credentials" / "credentials.json"
 FICHIER_TOKEN = BASE_DIR / "credentials" / "token.json"
 
 # Autorisation de gérer les agendas et les événements
-SCOPES = ["https://www.googleapis.com/auth/calendar"]
+SCOPES = [
+    "https://www.googleapis.com/auth/calendar",
+    "https://www.googleapis.com/auth/gmail.modify"
+]
 
 
 def obtenir_service_calendar():
