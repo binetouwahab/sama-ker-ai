@@ -5,6 +5,8 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 
+from email.mime.text import MIMEText
+
 from agent.calendar_service import (
     FICHIER_CREDENTIALS,
     FICHIER_TOKEN,
@@ -135,9 +137,52 @@ def lister_demandes_a_traiter(service):
             "expediteur": informations.get("from", ""),
             "sujet": informations.get("subject", ""),
             "date": informations.get("date", ""),
+            "message_id": informations.get("message-id", ""),
+            "references": informations.get("references", ""),
             "contenu": extraire_corps_message(
                 details["payload"]
             )
         })
 
     return demandes
+
+
+
+
+def creer_brouillon_reponse(service, demande, texte_reponse):
+    """Créer un brouillon de réponse dans le fil de discussion original."""
+
+    message = MIMEText(texte_reponse, "plain", "utf-8")
+
+    message["To"] = demande["expediteur"]
+
+    sujet = demande["sujet"]
+    if not sujet.lower().startswith("re:"):
+        sujet = f"Re: {sujet}"
+
+    message["Subject"] = sujet
+
+    if demande.get("message_id"):
+        message["In-Reply-To"] = demande["message_id"]
+
+    if demande.get("references"):
+        message["References"] = demande["references"]
+    elif demande.get("message_id"):
+        message["References"] = demande["message_id"]
+
+    message_brut = base64.urlsafe_b64encode(
+        message.as_bytes()
+    ).decode("utf-8")
+
+    brouillon = service.users().drafts().create(
+        userId="me",
+        body={
+            "message": {
+                "threadId": demande["thread_id"],
+                "raw": message_brut
+            }
+        }
+    ).execute()
+
+    return brouillon
+
