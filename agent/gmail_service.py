@@ -186,3 +186,27 @@ def creer_brouillon_reponse(service, demande, texte_reponse):
 
     return brouillon
 
+
+
+
+def changer_libelle_message(service, id_message, ancien_libelle, nouveau_libelle):
+    """Remplacer le libellé d'un email par un autre."""
+
+    id_ancien = obtenir_ou_creer_libelle(
+        service,
+        ancien_libelle
+    )
+
+    id_nouveau = obtenir_ou_creer_libelle(
+        service,
+        nouveau_libelle
+    )
+
+    service.users().messages().modify(
+        userId="me",
+        id=id_message,
+        body={
+            "removeLabelIds": [id_ancien],
+            "addLabelIds": [id_nouveau]
+        }
+    ).execute()
