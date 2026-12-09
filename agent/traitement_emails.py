@@ -2,9 +2,16 @@
 import json
 import re
 
-from agent.gmail_service import creer_brouillon_transfert
+from agent.gmail_service import (
+    creer_brouillon_reponse,
+    creer_brouillon_transfert,
+)
 
-from agent.gmail_service import creer_brouillon_reponse
+from database.database import (
+    rechercher_biens,
+    attribuer_prochain_conseiller,
+)
+
 from langchain_core.messages import SystemMessage, HumanMessage
 
 from agent.modele import obtenir_modele
@@ -197,7 +204,7 @@ def classifier_demande_email(contenu_email: str) -> str:
     return categorie
 
 
-from database.database import rechercher_biens
+
 
 
 def rechercher_logements_pour_demande(criteres: dict) -> list:
@@ -322,30 +329,61 @@ def generer_reponse_email(criteres: dict, logements: list) -> str:
 
 
 
-
-def traiter_demande_email(service, demande: dict) -> dict:
+def traiter_demande_email(
+    service,
+    demande: dict,
+    numero_conseiller: int | None = None
+) -> dict:
     """
-    Traiter une demande reçue par Gmail et créer
-    un brouillon de réponse sans envoyer le message.
+    Classifier et traiter un email selon sa catégorie.
+
+    Les demandes nécessitant un conseiller sont
+    automatiquement réparties si aucun numéro n'est fourni.
+
+    Aucun email n'est envoyé : seuls des brouillons sont créés.
     """
 
-    # 1. Extraire les critères du mail.
-    criteres = extraire_criteres_demande(
-        demande["contenu"]
-    )
+    categorie = classifier_demande_email(demande["contenu"])
 
-    # 2. Rechercher les logements correspondants.
-    logements = rechercher_logements_pour_demande(
-        criteres
-    )
+    if categorie == "hors_perimetre":
+        return {
+            "categorie": categorie,
+            "id_brouillon": None,
+            "statut": "hors périmètre",
+            "message": "Aucun brouillon créé."
+        }
 
-    # 3. Générer la réponse destinée au client.
+    if categorie == "demande_conseiller":
+
+        # Répartition automatique si aucun conseiller n'est fourni
+        if numero_conseiller is None:
+            numero_conseiller = attribuer_prochain_conseiller()
+
+        if numero_conseiller not in (1, 2, 3):
+            raise ValueError("Numéro de conseiller invalide.")
+
+        transfert = creer_brouillon_transfert(
+            service,
+            demande,
+            numero_conseiller
+        )
+
+        return {
+            "categorie": categorie,
+            "id_brouillon": transfert["id_brouillon"],
+            "numero_conseiller": numero_conseiller,
+            "statut": "en attente de validation"
+        }
+
+    criteres = extraire_criteres_demande(demande["contenu"])
+
+    logements = rechercher_logements_pour_demande(criteres)
+
     texte_reponse = generer_reponse_email(
         criteres,
         logements
     )
 
-    # 4. Créer le brouillon dans le fil Gmail d'origine.
     brouillon = creer_brouillon_reponse(
         service,
         demande,
@@ -353,6 +391,7 @@ def traiter_demande_email(service, demande: dict) -> dict:
     )
 
     return {
+        "categorie": categorie,
         "id_brouillon": brouillon["id"],
         "criteres": criteres,
         "logements": logements,
@@ -371,16 +410,14 @@ def traiter_demande_email(
     """
     Classifier et traiter un email selon sa catégorie.
 
-    Aucun email n'est envoyé : seules des brouillons
-    peuvent être créés.
+    Les demandes nécessitant un conseiller sont
+    automatiquement réparties si aucun numéro n'est fourni.
+
+    Aucun email n'est envoyé : seuls des brouillons sont créés.
     """
 
-    # 1. Identifier la catégorie de la demande.
-    categorie = classifier_demande_email(
-        demande["contenu"]
-    )
+    categorie = classifier_demande_email(demande["contenu"])
 
-    # 2. Ne pas traiter les emails hors périmètre.
     if categorie == "hors_perimetre":
         return {
             "categorie": categorie,
@@ -389,14 +426,13 @@ def traiter_demande_email(
             "message": "Aucun brouillon créé."
         }
 
-    # 3. Transférer les demandes nécessitant un conseiller.
     if categorie == "demande_conseiller":
 
+        if numero_conseiller is None:
+            numero_conseiller = attribuer_prochain_conseiller()
+
         if numero_conseiller not in (1, 2, 3):
-            raise ValueError(
-                "Un numéro de conseiller valide est nécessaire "
-                "pour préparer le transfert."
-            )
+            raise ValueError("Numéro de conseiller invalide.")
 
         transfert = creer_brouillon_transfert(
             service,
@@ -411,14 +447,9 @@ def traiter_demande_email(
             "statut": "en attente de validation"
         }
 
-    # 4. Traiter une recherche de logement.
-    criteres = extraire_criteres_demande(
-        demande["contenu"]
-    )
+    criteres = extraire_criteres_demande(demande["contenu"])
 
-    logements = rechercher_logements_pour_demande(
-        criteres
-    )
+    logements = rechercher_logements_pour_demande(criteres)
 
     texte_reponse = generer_reponse_email(
         criteres,

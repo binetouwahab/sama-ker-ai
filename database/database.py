@@ -12,19 +12,16 @@ DB_PATH = BASE_DIR / "sama_ker.db"
 def obtenir_connexion():
     """Créer une connexion à la base de données SQLite."""
     connexion = sqlite3.connect(DB_PATH)
-
     return connexion
 
 
-
-
 def creer_tables():
-    """Créer les tables nécessaires au catalogue immobilier."""
+    """Créer les tables nécessaires au projet."""
 
     connexion = obtenir_connexion()
-
     curseur = connexion.cursor()
 
+    # Table du catalogue immobilier
     curseur.execute("""
         CREATE TABLE IF NOT EXISTS biens (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -37,17 +34,32 @@ def creer_tables():
         )
     """)
 
+    # Table de répartition automatique des conseillers
+    curseur.execute("""
+        CREATE TABLE IF NOT EXISTS repartition_conseillers (
+            id INTEGER PRIMARY KEY CHECK (id = 1),
+            prochain_conseiller INTEGER NOT NULL
+            CHECK (prochain_conseiller BETWEEN 1 AND 3)
+        )
+    """)
+
+    # Initialiser la répartition uniquement si elle n'existe pas
+    curseur.execute("""
+        INSERT OR IGNORE INTO repartition_conseillers (
+            id,
+            prochain_conseiller
+        )
+        VALUES (1, 1)
+    """)
+
     connexion.commit()
     connexion.close()
-
-
 
 
 def ajouter_bien(type_bien, quartier, adresse, loyer, nombre_pieces, disponible=1):
     """Ajouter un bien immobilier dans le catalogue."""
 
     connexion = obtenir_connexion()
-
     curseur = connexion.cursor()
 
     curseur.execute("""
@@ -73,13 +85,10 @@ def ajouter_bien(type_bien, quartier, adresse, loyer, nombre_pieces, disponible=
     connexion.close()
 
 
-
-
 def obtenir_tous_les_biens():
     """Récupérer tous les biens immobiliers du catalogue."""
 
     connexion = obtenir_connexion()
-
     curseur = connexion.cursor()
 
     curseur.execute("""
@@ -88,13 +97,9 @@ def obtenir_tous_les_biens():
     """)
 
     biens = curseur.fetchall()
-
     connexion.close()
 
     return biens
-
-
-
 
 
 def rechercher_biens(
@@ -107,7 +112,6 @@ def rechercher_biens(
     """Rechercher des biens immobiliers selon plusieurs critères."""
 
     connexion = obtenir_connexion()
-
     curseur = connexion.cursor()
 
     conditions = []
@@ -141,20 +145,23 @@ def rechercher_biens(
     curseur.execute(requete, valeurs)
 
     biens = curseur.fetchall()
-
     connexion.close()
 
     return biens
 
 
-
-
-def modifier_bien(id_bien, type_bien=None, quartier=None, adresse=None,
-                  loyer=None, nombre_pieces=None, disponible=None):
+def modifier_bien(
+    id_bien,
+    type_bien=None,
+    quartier=None,
+    adresse=None,
+    loyer=None,
+    nombre_pieces=None,
+    disponible=None
+):
     """Modifier les informations d'un bien immobilier."""
 
     connexion = obtenir_connexion()
-
     curseur = connexion.cursor()
 
     modifications = []
@@ -204,13 +211,10 @@ def modifier_bien(id_bien, type_bien=None, quartier=None, adresse=None,
     return resultat
 
 
-
-
 def supprimer_bien(id_bien):
     """Supprimer un bien immobilier du catalogue."""
 
     connexion = obtenir_connexion()
-
     curseur = connexion.cursor()
 
     curseur.execute("""
@@ -229,6 +233,7 @@ def supprimer_bien(id_bien):
 
 def obtenir_bien_par_id(id_bien):
     """Récupérer un bien immobilier à partir de son identifiant."""
+
     connexion = obtenir_connexion()
     curseur = connexion.cursor()
 
@@ -242,3 +247,55 @@ def obtenir_bien_par_id(id_bien):
     connexion.close()
 
     return bien
+
+
+def attribuer_prochain_conseiller():
+    """
+    Attribuer automatiquement le prochain conseiller.
+
+    La répartition suit l'ordre 1, 2, 3, puis recommence.
+    """
+
+    connexion = obtenir_connexion()
+
+    try:
+        # Empêcher deux traitements simultanés de lire
+        # le même numéro de conseiller.
+        connexion.execute("BEGIN IMMEDIATE")
+
+        curseur = connexion.cursor()
+
+        curseur.execute("""
+            SELECT prochain_conseiller
+            FROM repartition_conseillers
+            WHERE id = 1
+        """)
+
+        resultat = curseur.fetchone()
+
+        if resultat is None:
+            raise RuntimeError(
+                "La table de répartition n'est pas initialisée. "
+                "Exécute d'abord creer_tables()."
+            )
+
+        numero_conseiller = resultat[0]
+
+        prochain = (numero_conseiller % 3) + 1
+
+        curseur.execute("""
+            UPDATE repartition_conseillers
+            SET prochain_conseiller = ?
+            WHERE id = 1
+        """, (prochain,))
+
+        connexion.commit()
+
+        return numero_conseiller
+
+    except Exception:
+        connexion.rollback()
+        raise
+
+    finally:
+        connexion.close()

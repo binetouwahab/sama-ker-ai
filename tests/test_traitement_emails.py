@@ -292,3 +292,36 @@ def test_recherche_logement_cree_une_reponse(monkeypatch):
     assert resultat["id_brouillon"] == "draft-789"
     fonction_reponse.assert_called_once()
 
+
+def test_repartition_automatique_conseiller(monkeypatch):
+    monkeypatch.setattr(
+        "agent.traitement_emails.classifier_demande_email",
+        lambda contenu: "demande_conseiller"
+    )
+
+    monkeypatch.setattr(
+        "agent.traitement_emails.attribuer_prochain_conseiller",
+        lambda: 2
+    )
+
+    fonction_transfert = MagicMock(
+        return_value={
+            "id_brouillon": "draft-auto",
+            "statut": "en attente de validation"
+        }
+    )
+
+    monkeypatch.setattr(
+        "agent.traitement_emails.creer_brouillon_transfert",
+        fonction_transfert
+    )
+
+    resultat = traiter_demande_email(
+        MagicMock(),
+        {"contenu": "Je souhaite parler à un conseiller."}
+    )
+
+    assert resultat["numero_conseiller"] == 2
+    assert resultat["id_brouillon"] == "draft-auto"
+
+    fonction_transfert.assert_called_once()
