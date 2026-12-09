@@ -370,3 +370,54 @@ L'équipe de l'agence
         "destinataire": adresse_conseiller,
         "statut": "en attente de validation"
     }
+
+
+def envoyer_transfert_valide(
+    service,
+    transfert,
+    validation_humaine=False
+):
+    """Envoyer un transfert uniquement après validation humaine."""
+
+    if validation_humaine is not True:
+        raise PermissionError(
+            "Transfert refusé : une validation humaine est obligatoire."
+        )
+
+    brouillon = service.users().drafts().get(
+        userId="me",
+        id=transfert["id_brouillon"]
+    ).execute()
+
+    # Vérifier que le destinataire du brouillon est bien le conseiller prévu.
+    entetes = brouillon["message"]["payload"].get("headers", [])
+
+    destinataire = next(
+        (
+            entete["value"]
+            for entete in entetes
+            if entete["name"].lower() == "to"
+        ),
+        ""
+    )
+
+    if destinataire.lower() != transfert["destinataire"].lower():
+        raise PermissionError(
+            "Transfert refusé : le destinataire du brouillon a changé."
+        )
+
+    message_envoye = service.users().drafts().send(
+        userId="me",
+        body={
+            "id": transfert["id_brouillon"]
+        }
+    ).execute()
+
+    changer_libelle_message(
+        service,
+        transfert["id_message_original"],
+        "en attente de validation",
+        "transmis à un conseiller"
+    )
+
+    return message_envoye
