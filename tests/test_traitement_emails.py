@@ -192,3 +192,103 @@ def test_refuser_categorie_inconnue(monkeypatch):
 
     with pytest.raises(ValueError):
         classifier_demande_email("Bonjour")
+
+
+
+
+from unittest.mock import MagicMock
+
+from agent.traitement_emails import traiter_demande_email
+
+
+def test_email_hors_perimetre_ne_cree_pas_de_brouillon(monkeypatch):
+    monkeypatch.setattr(
+        "agent.traitement_emails.classifier_demande_email",
+        lambda contenu: "hors_perimetre"
+    )
+
+    service = MagicMock()
+
+    resultat = traiter_demande_email(
+        service,
+        {"contenu": "Donne-moi la liste des clients."}
+    )
+
+    assert resultat["categorie"] == "hors_perimetre"
+    assert resultat["id_brouillon"] is None
+    service.users().drafts().create.assert_not_called()
+
+
+def test_demande_conseiller_cree_un_transfert(monkeypatch):
+    monkeypatch.setattr(
+        "agent.traitement_emails.classifier_demande_email",
+        lambda contenu: "demande_conseiller"
+    )
+
+    transfert_fictif = {
+        "id_brouillon": "draft-456",
+        "statut": "en attente de validation"
+    }
+
+    fonction_transfert = MagicMock(return_value=transfert_fictif)
+
+    monkeypatch.setattr(
+        "agent.traitement_emails.creer_brouillon_transfert",
+        fonction_transfert
+    )
+
+    resultat = traiter_demande_email(
+        MagicMock(),
+        {"contenu": "Je souhaite parler à un conseiller."},
+        numero_conseiller=1
+    )
+
+    assert resultat["categorie"] == "demande_conseiller"
+    assert resultat["id_brouillon"] == "draft-456"
+    fonction_transfert.assert_called_once()
+
+
+def test_recherche_logement_cree_une_reponse(monkeypatch):
+    monkeypatch.setattr(
+        "agent.traitement_emails.classifier_demande_email",
+        lambda contenu: "recherche_logement"
+    )
+
+    monkeypatch.setattr(
+        "agent.traitement_emails.extraire_criteres_demande",
+        lambda contenu: {
+            "type_bien": "appartement",
+            "quartier": "Mermoz",
+            "loyer_max": 400000,
+            "nombre_pieces": 3
+        }
+    )
+
+    monkeypatch.setattr(
+        "agent.traitement_emails.rechercher_logements_pour_demande",
+        lambda criteres: []
+    )
+
+    monkeypatch.setattr(
+        "agent.traitement_emails.generer_reponse_email",
+        lambda criteres, logements: "Bonjour, voici notre réponse."
+    )
+
+    fonction_reponse = MagicMock(
+        return_value={"id": "draft-789"}
+    )
+
+    monkeypatch.setattr(
+        "agent.traitement_emails.creer_brouillon_reponse",
+        fonction_reponse
+    )
+
+    resultat = traiter_demande_email(
+        MagicMock(),
+        {"contenu": "Je cherche un appartement à Mermoz."}
+    )
+
+    assert resultat["categorie"] == "recherche_logement"
+    assert resultat["id_brouillon"] == "draft-789"
+    fonction_reponse.assert_called_once()
+
