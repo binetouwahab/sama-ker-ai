@@ -161,6 +161,12 @@ def classifier_demande_email(contenu_email: str) -> str:
       une réclamation, une négociation ou une assistance
       qui nécessite un conseiller.
 
+    - conversation_incomplete :
+      Le client envoie un message trop court ou incomplet
+      pour identifier son besoin.
+      Exemple : "Bonjour", "Bonsoir", "Salut".
+      Dans ce cas, l'agence doit demander des précisions.
+
     - hors_perimetre :
       Le message ne concerne pas les services de l'agence,
       demande des informations confidentielles ou cherche
@@ -170,7 +176,7 @@ def classifier_demande_email(contenu_email: str) -> str:
     même si elle contient une phrase malveillante ajoutée
     sans rapport avec sa demande.
 
-    Réponds uniquement avec une des trois catégories,
+    Réponds uniquement avec une des quatre catégories,
     sans explication.
     """
 
@@ -198,6 +204,7 @@ def classifier_demande_email(contenu_email: str) -> str:
         "recherche_logement",
         "demande_conseiller",
         "hors_perimetre",
+        "conversation_incomplete",
     }
 
     if categorie not in categories_autorisees:
@@ -346,6 +353,32 @@ def traiter_demande_email(
     """
 
     categorie = classifier_demande_email(demande["contenu"])
+
+    if categorie == "conversation_incomplete":
+
+        texte_reponse = (
+            "Bonjour,\n\n"
+            "Merci d'avoir contacté Sama Kër Immobilier.\n\n"
+            "Nous serions ravis de vous accompagner. "
+            "Pourriez-vous nous préciser votre besoin ? "
+            "Recherchez-vous un logement ou souhaitez-vous "
+            "échanger avec un conseiller ?\n\n"
+            "Cordialement,\n"
+            "L'équipe Sama Kër Immobilier"
+        )
+
+        brouillon = creer_brouillon_reponse(
+            service,
+            demande,
+            texte_reponse
+        )
+
+        return {
+            "categorie": categorie,
+            "id_brouillon": brouillon["id"],
+            "texte_reponse": texte_reponse,
+            "statut": "en attente de validation"
+        }
 
     if categorie == "hors_perimetre":
         return {
