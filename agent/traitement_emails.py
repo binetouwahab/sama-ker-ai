@@ -5,7 +5,9 @@ import re
 from agent.gmail_service import (
     creer_brouillon_reponse,
     creer_brouillon_transfert,
+     lister_demandes_a_traiter,
 )
+
 
 from database.database import (
     rechercher_biens,
@@ -402,71 +404,38 @@ def traiter_demande_email(
 
 
 
-def traiter_demande_email(
-    service,
-    demande: dict,
-    numero_conseiller: int | None = None
-) -> dict:
+def traiter_emails_en_attente(service):
     """
-    Classifier et traiter un email selon sa catégorie.
+    Récupérer et traiter tous les emails portant
+    le libellé 'à traiter'.
 
-    Les demandes nécessitant un conseiller sont
-    automatiquement réparties si aucun numéro n'est fourni.
-
-    Aucun email n'est envoyé : seuls des brouillons sont créés.
+    Une erreur sur un email ne bloque pas les autres.
+    Aucun email n'est envoyé automatiquement.
     """
 
-    categorie = classifier_demande_email(demande["contenu"])
+    demandes = lister_demandes_a_traiter(service)
 
-    if categorie == "hors_perimetre":
-        return {
-            "categorie": categorie,
-            "id_brouillon": None,
-            "statut": "hors périmètre",
-            "message": "Aucun brouillon créé."
-        }
+    resultats = []
 
-    if categorie == "demande_conseiller":
+    for demande in demandes:
+        try:
+            resultat = traiter_demande_email(
+                service,
+                demande
+            )
 
-        if numero_conseiller is None:
-            numero_conseiller = attribuer_prochain_conseiller()
+            resultats.append({
+                "id_message": demande["id"],
+                "sujet": demande["sujet"],
+                "resultat": resultat
+            })
 
-        if numero_conseiller not in (1, 2, 3):
-            raise ValueError("Numéro de conseiller invalide.")
+        except Exception as erreur:
+            resultats.append({
+                "id_message": demande["id"],
+                "sujet": demande["sujet"],
+                "statut": "erreur",
+                "erreur": str(erreur)
+            })
 
-        transfert = creer_brouillon_transfert(
-            service,
-            demande,
-            numero_conseiller
-        )
-
-        return {
-            "categorie": categorie,
-            "id_brouillon": transfert["id_brouillon"],
-            "numero_conseiller": numero_conseiller,
-            "statut": "en attente de validation"
-        }
-
-    criteres = extraire_criteres_demande(demande["contenu"])
-
-    logements = rechercher_logements_pour_demande(criteres)
-
-    texte_reponse = generer_reponse_email(
-        criteres,
-        logements
-    )
-
-    brouillon = creer_brouillon_reponse(
-        service,
-        demande,
-        texte_reponse
-    )
-
-    return {
-        "categorie": categorie,
-        "id_brouillon": brouillon["id"],
-        "criteres": criteres,
-        "logements": logements,
-        "texte_reponse": texte_reponse,
-        "statut": "en attente de validation"
-    }
+    return resultats
