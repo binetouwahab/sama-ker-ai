@@ -9,7 +9,6 @@ from agent.gmail_service import (
     obtenir_historique_conversation,
 )
 
-
 from database.database import (
     rechercher_biens,
     attribuer_prochain_conseiller,
@@ -21,7 +20,6 @@ from database.database import (
 from langchain_core.messages import SystemMessage, HumanMessage
 
 from agent.modele import obtenir_modele
-
 
 
 def extraire_criteres_demande(
@@ -136,7 +134,11 @@ def extraire_criteres_demande(
     quartier = criteres["quartier"]
 
     if quartier is not None:
-        if not isinstance(quartier, str) or not quartier.strip() or len(quartier) > 100:
+        if (
+            not isinstance(quartier, str)
+            or not quartier.strip()
+            or len(quartier) > 100
+        ):
             raise ValueError("Le quartier est invalide.")
 
         criteres["quartier"] = quartier.strip()
@@ -156,8 +158,6 @@ def extraire_criteres_demande(
             raise ValueError("Le nombre de pièces doit être un entier positif.")
 
     return criteres
-
-
 
 
 def classifier_demande_email(
@@ -261,9 +261,6 @@ def classifier_demande_email(
     return categorie
 
 
-
-
-
 def rechercher_logements_pour_demande(criteres: dict) -> list:
     """
     Rechercher dans SQLite les logements correspondant
@@ -296,8 +293,6 @@ def rechercher_logements_pour_demande(criteres: dict) -> list:
         })
 
     return resultats
-
-
 
 
 def generer_reponse_email(criteres: dict, logements: list) -> str:
@@ -385,8 +380,6 @@ def generer_reponse_email(criteres: dict, logements: list) -> str:
     return texte
 
 
-
-
 def traiter_demande_email(
     service,
     demande: dict,
@@ -472,9 +465,9 @@ def traiter_demande_email(
 
     # 3. Extraire les critères et rechercher des logements.
     criteres = extraire_criteres_demande(
-    demande["contenu"],
-    historique_conversation=historique
-)
+        demande["contenu"],
+        historique_conversation=historique
+    )
 
     logements = rechercher_logements_pour_demande(criteres)
 
@@ -498,8 +491,6 @@ def traiter_demande_email(
         "texte_reponse": texte_reponse,
         "statut": "en attente de validation"
     }
-
-
 
 
 def traiter_emails_en_attente(service):
@@ -545,42 +536,6 @@ def traiter_emails_en_attente(service):
                 "id": id_message,
                 "statut": "erreur",
                 "message": str(erreur)
-            })
-
-    return resultats
-
-
-    """
-    Récupérer et traiter tous les emails portant
-    le libellé 'à traiter'.
-
-    Une erreur sur un email ne bloque pas les autres.
-    Aucun email n'est envoyé automatiquement.
-    """
-
-    demandes = lister_demandes_a_traiter(service)
-
-    resultats = []
-
-    for demande in demandes:
-        try:
-            resultat = traiter_demande_email(
-                service,
-                demande
-            )
-
-            resultats.append({
-                "id_message": demande["id"],
-                "sujet": demande["sujet"],
-                "resultat": resultat
-            })
-
-        except Exception as erreur:
-            resultats.append({
-                "id_message": demande["id"],
-                "sujet": demande["sujet"],
-                "statut": "erreur",
-                "erreur": str(erreur)
             })
 
     return resultats
