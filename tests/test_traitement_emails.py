@@ -440,3 +440,97 @@ def test_conserver_anciens_criteres_dans_une_conversation(monkeypatch):
 
     # Vérifier les critères extraits.
     assert resultat == criteres_attendus
+
+
+
+
+def test_traiter_nouvelle_reponse_gmail(monkeypatch):
+    """
+    Vérifier qu'une nouvelle réponse Gmail est revendiquée,
+    transmise au traitement et enregistrée comme terminée.
+    """
+
+    demande = {
+        "id": "nouvelle-reponse-123",
+        "thread_id": "conversation-456",
+        "contenu": "Mon budget maximum est de 400000 FCFA."
+    }
+
+    service = MagicMock()
+
+    # Simuler la détection de la nouvelle réponse Gmail.
+    fonction_lister = MagicMock(return_value=[demande])
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "lister_demandes_a_traiter",
+        fonction_lister
+    )
+
+    # Simuler la réservation du traitement de cet email.
+    fonction_revendiquer = MagicMock(return_value=True)
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "revendiquer_email",
+        fonction_revendiquer
+    )
+
+    # Simuler le traitement de la demande et la création du brouillon.
+    resultat_fictif = {
+        "categorie": "recherche_logement",
+        "id_brouillon": "draft-789",
+        "statut": "en attente de validation"
+    }
+
+    fonction_traitement = MagicMock(return_value=resultat_fictif)
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "traiter_demande_email",
+        fonction_traitement
+    )
+
+    # Simuler l'enregistrement de la fin du traitement.
+    fonction_terminer = MagicMock()
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "terminer_traitement_email",
+        fonction_terminer
+    )
+
+    fonction_erreur = MagicMock()
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "marquer_email_en_erreur",
+        fonction_erreur
+    )
+
+    # Exécuter le traitement.
+    resultats = traitement_emails.traiter_emails_en_attente(service)
+
+    # Vérifier que Gmail a été interrogé.
+    fonction_lister.assert_called_once_with(service)
+
+    # Vérifier que le bon email et sa conversation ont été revendiqués.
+    fonction_revendiquer.assert_called_once_with(
+        "nouvelle-reponse-123",
+        "conversation-456"
+    )
+
+    # Vérifier que la demande complète est transmise au traitement.
+    fonction_traitement.assert_called_once_with(service, demande)
+
+    # Vérifier que le traitement est enregistré comme terminé.
+    fonction_terminer.assert_called_once_with("nouvelle-reponse-123")
+
+    # Vérifier qu'aucune erreur n'a été enregistrée.
+    fonction_erreur.assert_not_called()
+
+    # Vérifier le résultat final.
+    assert resultats == [resultat_fictif]
+
+    # Vérifier qu'aucun email n'est envoyé.
+    service.users().messages().send.assert_not_called()
