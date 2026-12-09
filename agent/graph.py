@@ -1,7 +1,9 @@
 
-import asyncio
+from pathlib import Path
+
 from langgraph.types import Command
-from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
+
 from agent.outils_calendar import (
     rechercher_creneaux_visite,
     reserver_visite_avec_validation,
@@ -20,40 +22,21 @@ from langgraph.errors import GraphRecursionError
 from agent.modele import obtenir_modele
 
 
-# 1. ADRESSE DE NOTRE SERVEUR MCP
+# 1. CONFIGURATION DU SERVEUR MCP
 
 URL_SERVEUR_MCP = "http://127.0.0.1:8000/mcp"
 
 
-# 2. RÉCUPÉRATION DES OUTILS DEPUIS MCP
+# 2. CHEMIN DE LA MÉMOIRE SQLITE
 
-async def charger_outils_mcp():
-    """
-    Se connecter au serveur MCP et récupérer ses outils.
-    """
-    async with MCPAdapter(URL_SERVEUR_MCP) as adapter:
-        outils = await adapter.list_tools()
-        return outils
+CHEMIN_MEMOIRE = (
+    Path(__file__).resolve().parent.parent
+    / "database"
+    / "sama_ker_checkpoints.sqlite"
+)
 
 
-OUTILS = asyncio.run(charger_outils_mcp())
-
-# Ajouter les outils de gestion des visites
-OUTILS.extend([
-    rechercher_creneaux_visite,
-    reserver_visite_avec_validation,
-    modifier_visite_avec_validation,
-    annuler_visite_avec_validation,
-    rechercher_rendez_vous_visite
-])
-
-
-# 3. CONNEXION DU MODÈLE AUX OUTILS MCP
-
-modele = obtenir_modele().bind_tools(OUTILS)
-
-
-# 4. INSTRUCTIONS DE L'AGENT
+# 3. INSTRUCTIONS DE L'AGENT
 
 INSTRUCTIONS = """
 Tu es Sama Kër AI, un assistant immobilier spécialisé au Sénégal.
@@ -136,134 +119,192 @@ RÈGLES DE GESTION DES VISITES :
 24. Ne prétends jamais qu'un rendez-vous a été modifié
     avant que l'outil confirme la réussite de l'opération.
 
-25. Si le client souhaite annuler un rendez-vous existant, utilise l'outil annuler_visite_avec_validation.
+25. Si le client souhaite annuler un rendez-vous existant,
+    utilise l'outil annuler_visite_avec_validation.
 
-26. Avant l'annulation, assure-toi de connaître le numéro du conseiller et l'identifiant du rendez-vous.
+26. Avant l'annulation, assure-toi de connaître le numéro
+    du conseiller et l'identifiant du rendez-vous.
 
 27. Ne procède jamais à une annulation sans validation humaine.
 
-28. Si l'annulation est refusée, indique que le rendez-vous reste inchangé.
+28. Si l'annulation est refusée, indique que le rendez-vous
+    reste inchangé.
 
-29. Ne confirme jamais une annulation avant que l'outil ait confirmé sa réussite.
+29. Ne confirme jamais une annulation avant que l'outil
+    ait confirmé sa réussite.
 
-30. Si le client souhaite retrouver, modifier ou annuler un rendez-vous, utilise d'abord rechercher_rendez_vous_visite.
+30. Si le client souhaite retrouver, modifier ou annuler
+    un rendez-vous, utilise d'abord rechercher_rendez_vous_visite.
 
-31. Pour rechercher un rendez-vous, tu dois connaître le numéro du conseiller et une période de recherche précise.
+31. Pour rechercher un rendez-vous, tu dois connaître
+    le numéro du conseiller et une période de recherche précise.
 
 32. Utilise le nom du client comme filtre lorsqu'il est disponible.
 
-33. Si plusieurs rendez-vous correspondent à la recherche, demande au client de préciser celui qu'il souhaite retrouver.
+33. Si plusieurs rendez-vous correspondent à la recherche,
+    demande au client de préciser celui qu'il souhaite retrouver.
 
-34. Si aucun rendez-vous ne correspond, informe le client que tu n'as pas trouvé de rendez-vous correspondant.
+34. Si aucun rendez-vous ne correspond, informe le client
+    que tu n'as pas trouvé de rendez-vous correspondant.
 
-35. Utilise l'identifiant event_id retourné par la recherche pour modifier ou annuler le rendez-vous.
+35. Utilise l'identifiant event_id retourné par la recherche
+    pour modifier ou annuler le rendez-vous.
 
-36. Ne modifie ou n'annule jamais un rendez-vous sans validation humaine.
+36. Ne modifie ou n'annule jamais un rendez-vous
+    sans validation humaine.
 """
 
 
-# 5. FONCTION QUI APPELLE GROQ
+# 4. CONSTRUCTION DU GRAPHE LANGGRAPH
 
-def appeler_modele(etat: MessagesState):
-    """Envoyer les messages au modèle Groq."""
+def construire_agent(memoire, outils):
+    """
+    Construire le graphe avec les outils disponibles
+    et la mémoire persistante SQLite.
+    """
 
-    messages = [
-        SystemMessage(content=INSTRUCTIONS)
-    ] + etat["messages"]
+    modele = obtenir_modele().bind_tools(outils)
 
-    reponse = modele.invoke(messages)
+    async def appeler_modele(etat: MessagesState):
+        """Envoyer les messages au modèle Groq."""
 
-    return {"messages": [reponse]}
+        messages = [
+            SystemMessage(content=INSTRUCTIONS)
+        ] + etat["messages"]
 
+        reponse = await modele.ainvoke(messages)
 
-# 6. CONSTRUCTION DU GRAPHE LANGGRAPH
+        return {"messages": [reponse]}
 
-graphe = StateGraph(MessagesState)
+    graphe = StateGraph(MessagesState)
 
-graphe.add_node("agent", appeler_modele)
+    graphe.add_node("agent", appeler_modele)
 
-graphe.add_node("outils", ToolNode(OUTILS))
+    graphe.add_node("outils", ToolNode(outils))
 
-graphe.add_edge(START, "agent")
+    graphe.add_edge(START, "agent")
 
-graphe.add_conditional_edges(
-    "agent",
-    tools_condition,
-    {
-        "tools": "outils",
-        END: END
-    }
-)
+    graphe.add_conditional_edges(
+        "agent",
+        tools_condition,
+        {
+            "tools": "outils",
+            END: END
+        }
+    )
 
-graphe.add_edge("outils", "agent")
+    graphe.add_edge("outils", "agent")
 
-
-# 7. COMPILATION DE L'AGENT
-
-# Conserver l'état du graphe pour permettre sa reprise
-memoire = InMemorySaver()
-
-agent = graphe.compile(checkpointer=memoire)
-
-
-# 8. FONCTION D'EXÉCUTION
+    return graphe.compile(checkpointer=memoire)
 
 
+# 5. EXÉCUTION ASYNCHRONE DE L'AGENT
 
-def executer_agent(
+async def executer_agent(
     thread_id: str,
     question: str | None = None,
     approbation: bool | None = None,
     max_etapes: int = 8
 ):
-    try:
-        configuration = {
-            "configurable": {"thread_id": thread_id},
-            "recursion_limit": max_etapes
-        }
+    """
+    Exécuter ou reprendre une conversation.
 
-        if approbation is None:
-            if not question:
-                return {
-                    "statut": "erreur",
-                    "message": "Une question est nécessaire pour démarrer."
-                }
+    Le thread_id permet de retrouver la conversation.
+    La mémoire SQLite conserve son état entre les exécutions.
+    """
 
-            resultat = asyncio.run(
-                agent.ainvoke(
-                    {"messages": [HumanMessage(content=question)]},
-                    config=configuration
-                )
-            )
-        else:
-            resultat = asyncio.run(
-                agent.ainvoke(
-                    Command(resume={"approuve": approbation}),
-                    config=configuration
-                )
-            )
-
-        etat = agent.get_state(configuration)
-
-        if etat.interrupts:
-            return {
-                "statut": "validation_requise",
-                "demande": etat.interrupts[0].value
-            }
-
+    if approbation is None and not question:
         return {
-            "statut": "termine",
-            "reponse": resultat["messages"][-1].content
+            "statut": "erreur",
+            "message": "Une question est nécessaire pour démarrer."
         }
+
+    configuration = {
+        "configurable": {"thread_id": thread_id},
+        "recursion_limit": max_etapes
+    }
+
+    try:
+        # Ouvrir la connexion au serveur MCP.
+        async with MCPAdapter(URL_SERVEUR_MCP) as adapter:
+
+            # Récupérer les outils immobiliers du serveur MCP.
+            outils = await adapter.list_tools()
+
+            # Ajouter les outils de gestion des visites.
+            outils.extend([
+                rechercher_creneaux_visite,
+                reserver_visite_avec_validation,
+                modifier_visite_avec_validation,
+                annuler_visite_avec_validation,
+                rechercher_rendez_vous_visite
+            ])
+
+            # Ouvrir la mémoire persistante SQLite.
+            CHEMIN_MEMOIRE.parent.mkdir(
+                parents=True,
+                exist_ok=True
+            )
+
+            async with AsyncSqliteSaver.from_conn_string(
+                str(CHEMIN_MEMOIRE)
+            ) as memoire:
+
+                # Préparer les tables de sauvegarde.
+                await memoire.setup()
+
+                # Construire le graphe avec cette mémoire.
+                agent = construire_agent(memoire, outils)
+
+                # Démarrer une nouvelle question ou reprendre
+                # une validation humaine en attente.
+                if approbation is None:
+
+                    resultat = await agent.ainvoke(
+                        {
+                            "messages": [
+                                HumanMessage(content=question)
+                            ]
+                        },
+                        config=configuration
+                    )
+
+                else:
+
+                    resultat = await agent.ainvoke(
+                        Command(
+                            resume={"approuve": approbation}
+                        ),
+                        config=configuration
+                    )
+
+                # Récupérer l'état actuel de la conversation.
+                etat = await agent.aget_state(configuration)
+
+                # Vérifier si une validation humaine est nécessaire.
+                if etat.interrupts:
+                    return {
+                        "statut": "validation_requise",
+                        "demande": etat.interrupts[0].value
+                    }
+
+                return {
+                    "statut": "termine",
+                    "reponse": resultat["messages"][-1].content
+                }
 
     except GraphRecursionError:
         return {
             "statut": "erreur",
-            "message": "La recherche a dépassé le nombre maximum d'étapes."
+            "message": (
+                "La recherche a dépassé le nombre "
+                "maximum d'étapes autorisées."
+            )
         }
 
     except Exception as erreur:
         print(f"Erreur technique : {erreur}")
+
         return {
             "statut": "erreur",
             "message": "Une erreur technique est survenue."

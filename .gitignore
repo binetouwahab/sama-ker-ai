@@ -5,3 +5,5 @@ __pycache__/
 # Identifiants Google OAuth
 credentials/
 token.json
+
+agent/graph_backup.py
