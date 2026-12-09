@@ -12,6 +12,9 @@ from agent.gmail_service import (
 from database.database import (
     rechercher_biens,
     attribuer_prochain_conseiller,
+    revendiquer_email,
+    terminer_traitement_email,
+    marquer_email_en_erreur,
 )
 
 from langchain_core.messages import SystemMessage, HumanMessage
@@ -438,6 +441,53 @@ def traiter_demande_email(
 
 
 def traiter_emails_en_attente(service):
+    """Traiter les emails sans retraiter les messages déjà enregistrés."""
+
+    demandes = lister_demandes_a_traiter(service)
+    resultats = []
+
+    for demande in demandes:
+        id_message = demande["id"]
+        thread_id = demande["thread_id"]
+
+        # Vérifier si cet email peut être traité.
+        autorise = revendiquer_email(
+            id_message,
+            thread_id
+        )
+
+        if not autorise:
+            resultats.append({
+                "id": id_message,
+                "statut": "ignore_deja_traite"
+            })
+            continue
+
+        try:
+            # Traiter la demande et créer éventuellement un brouillon.
+            resultat = traiter_demande_email(
+                service,
+                demande
+            )
+
+            # Enregistrer la fin du traitement.
+            terminer_traitement_email(id_message)
+
+            resultats.append(resultat)
+
+        except Exception as erreur:
+            # Autoriser une nouvelle tentative en cas d'erreur.
+            marquer_email_en_erreur(id_message)
+
+            resultats.append({
+                "id": id_message,
+                "statut": "erreur",
+                "message": str(erreur)
+            })
+
+    return resultats
+
+
     """
     Récupérer et traiter tous les emails portant
     le libellé 'à traiter'.
