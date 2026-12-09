@@ -256,7 +256,7 @@ def test_recherche_logement_cree_une_reponse(monkeypatch):
 
     monkeypatch.setattr(
         "agent.traitement_emails.extraire_criteres_demande",
-        lambda contenu: {
+        lambda contenu, historique_conversation="": {
             "type_bien": "appartement",
             "quartier": "Mermoz",
             "loyer_max": 400000,
