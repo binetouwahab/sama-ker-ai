@@ -173,6 +173,51 @@ def lister_demandes_a_traiter(service):
 
 
 
+def lister_emails_spam_a_verifier(service):
+    """Lister les emails classés comme spam pour vérification humaine."""
+
+    resultats = service.users().messages().list(
+        userId="me",
+        q="in:spam",
+        maxResults=20,
+        includeSpamTrash=True
+    ).execute()
+
+    messages = resultats.get("messages", [])
+    demandes = []
+
+    for message in messages:
+        details = service.users().messages().get(
+            userId="me",
+            id=message["id"],
+            format="full"
+        ).execute()
+
+        entetes = details["payload"].get("headers", [])
+
+        informations = {
+            entete["name"].lower(): entete["value"]
+            for entete in entetes
+        }
+
+        demandes.append({
+            "id": details["id"],
+            "thread_id": details["threadId"],
+            "expediteur": informations.get("from", ""),
+            "sujet": informations.get("subject", ""),
+            "date": informations.get("date", ""),
+            "message_id": informations.get("message-id", ""),
+            "references": informations.get("references", ""),
+            "contenu": extraire_corps_message(
+                details["payload"]
+            ),
+            "statut": "spam_a_verifier"
+        })
+
+    return demandes
+
+
+
 
 
 def creer_brouillon_reponse(service, demande, texte_reponse):
