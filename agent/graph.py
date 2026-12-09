@@ -4,6 +4,8 @@ from pathlib import Path
 from langgraph.types import Command
 from langgraph.checkpoint.sqlite.aio import AsyncSqliteSaver
 
+from agent.outils_gmail import envoyer_reponse_avec_validation
+
 from agent.outils_calendar import (
     rechercher_creneaux_visite,
     reserver_visite_avec_validation,
@@ -152,6 +154,11 @@ RÈGLES DE GESTION DES VISITES :
 
 36. Ne modifie ou n'annule jamais un rendez-vous
     sans validation humaine.
+
+37. Lorsqu'un brouillon de réponse Gmail doit être envoyé,
+utilise envoyer_reponse_avec_validation avec son identifiant.
+Ne prétends jamais qu'un email a été envoyé avant que l'outil
+confirme la réussite de l'envoi.
 """
 
 
@@ -237,7 +244,8 @@ async def executer_agent(
                 reserver_visite_avec_validation,
                 modifier_visite_avec_validation,
                 annuler_visite_avec_validation,
-                rechercher_rendez_vous_visite
+                rechercher_rendez_vous_visite,
+                envoyer_reponse_avec_validation
             ])
 
             # Ouvrir la mémoire persistante SQLite.
