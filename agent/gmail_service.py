@@ -4,6 +4,8 @@ from google.auth.transport.requests import Request
 from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
+import os
+from dotenv import load_dotenv
 
 from email.mime.text import MIMEText
 
@@ -79,6 +81,29 @@ def obtenir_ou_creer_libelle(service, nom_libelle):
     ).execute()
 
     return nouveau_libelle["id"]
+
+
+def obtenir_email_conseiller(numero_conseiller):
+    """Récupérer l'adresse email d'un conseiller depuis le fichier .env."""
+
+    load_dotenv()
+
+    if numero_conseiller not in (1, 2, 3):
+        raise ValueError("Le numéro du conseiller doit être 1, 2 ou 3.")
+
+    nom_variable = f"EMAIL_CONSEILLER_{numero_conseiller}"
+    adresse_email = os.getenv(nom_variable)
+
+    if not adresse_email:
+        raise ValueError(
+            f"L'adresse email du conseiller {numero_conseiller} "
+            "n'est pas configurée dans le fichier .env."
+        )
+
+    if "@" not in adresse_email:
+        raise ValueError("L'adresse email du conseiller est invalide.")
+
+    return adresse_email
 
 
 def extraire_corps_message(payload):
