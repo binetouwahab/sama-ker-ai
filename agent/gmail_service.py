@@ -172,6 +172,59 @@ def lister_demandes_a_traiter(service):
     return demandes
 
 
+def obtenir_historique_conversation(service, thread_id, id_message_actuel=None):
+    """
+    Récupérer les anciens messages d'une conversation Gmail.
+
+    Le message actuel est exclu pour éviter de le répéter :
+    son contenu est déjà présent dans demande["contenu"].
+    """
+
+    conversation = service.users().threads().get(
+        userId="me",
+        id=thread_id,
+        format="full"
+    ).execute()
+
+    messages = conversation.get("messages", [])
+
+    # Trier les messages du plus ancien au plus récent.
+    messages = sorted(
+        messages,
+        key=lambda message: int(message.get("internalDate", 0))
+    )
+
+    historique = []
+
+    for message in messages:
+
+        # Ne pas inclure le message que nous sommes en train de traiter.
+        if message["id"] == id_message_actuel:
+            continue
+
+        entetes = message.get("payload", {}).get("headers", [])
+
+        informations = {
+            entete["name"].lower(): entete["value"]
+            for entete in entetes
+        }
+
+        expediteur = informations.get("from", "Expéditeur inconnu")
+        date = informations.get("date", "")
+
+        contenu = extraire_corps_message(
+            message.get("payload", {})
+        )
+
+        if contenu.strip():
+            historique.append(
+                f"Expéditeur : {expediteur}\n"
+                f"Date : {date}\n"
+                f"Message :\n{contenu}"
+            )
+
+    return "\n\n".join(historique)
+
 
 def lister_emails_spam_a_verifier(service):
     """Lister les emails classés comme spam pour vérification humaine."""
