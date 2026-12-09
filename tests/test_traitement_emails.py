@@ -534,3 +534,104 @@ def test_traiter_nouvelle_reponse_gmail(monkeypatch):
 
     # Vérifier qu'aucun email n'est envoyé.
     service.users().messages().send.assert_not_called()
+
+
+
+def test_retraiter_email_apres_un_echec(monkeypatch):
+    """
+    Vérifier qu'un email en erreur peut être retraité
+    et terminé correctement lors d'une deuxième tentative.
+    """
+
+    demande = {
+        "id": "email-reprise-123",
+        "thread_id": "thread-reprise-456",
+        "contenu": "Je cherche un appartement à Mermoz."
+    }
+
+    service = MagicMock()
+
+    # Gmail retrouve le même email lors des deux tentatives.
+    fonction_lister = MagicMock(return_value=[demande])
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "lister_demandes_a_traiter",
+        fonction_lister
+    )
+
+    # Simuler deux revendications autorisées :
+    # la première tentative, puis la reprise après erreur.
+    fonction_revendiquer = MagicMock(
+        side_effect=[True, True]
+    )
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "revendiquer_email",
+        fonction_revendiquer
+    )
+
+    # Première tentative : échec.
+    # Deuxième tentative : réussite.
+    fonction_traitement = MagicMock(
+        side_effect=[
+            Exception("Erreur temporaire"),
+            {
+                "categorie": "recherche_logement",
+                "id_brouillon": "draft-reprise",
+                "statut": "en attente de validation"
+            }
+        ]
+    )
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "traiter_demande_email",
+        fonction_traitement
+    )
+
+    fonction_erreur = MagicMock()
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "marquer_email_en_erreur",
+        fonction_erreur
+    )
+
+    fonction_terminer = MagicMock()
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "terminer_traitement_email",
+        fonction_terminer
+    )
+
+    # Première tentative : elle doit échouer.
+    premier_resultat = traitement_emails.traiter_emails_en_attente(
+        service
+    )
+
+    assert premier_resultat[0]["statut"] == "erreur"
+    assert premier_resultat[0]["message"] == "Erreur temporaire"
+
+    fonction_erreur.assert_called_once_with("email-reprise-123")
+    fonction_terminer.assert_not_called()
+
+    # Deuxième tentative : elle doit réussir.
+    deuxieme_resultat = traitement_emails.traiter_emails_en_attente(
+        service
+    )
+
+    assert deuxieme_resultat[0]["id_brouillon"] == "draft-reprise"
+
+    # Vérifier les deux tentatives.
+    assert fonction_lister.call_count == 2
+    assert fonction_revendiquer.call_count == 2
+    assert fonction_traitement.call_count == 2
+
+    # L'email est finalement enregistré comme terminé.
+    fonction_terminer.assert_called_once_with("email-reprise-123")
+
+    # Aucun email n'est envoyé automatiquement.
+    service.users().messages().send.assert_not_called()
