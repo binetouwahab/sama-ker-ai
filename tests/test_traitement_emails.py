@@ -143,3 +143,52 @@ def test_ne_pas_retourner_logement_indisponible():
     )
 
     assert resultats == []
+
+
+
+
+from unittest.mock import MagicMock
+
+import pytest
+
+from agent.traitement_emails import classifier_demande_email
+
+
+@pytest.mark.parametrize(
+    "reponse_attendue",
+    [
+        "recherche_logement",
+        "demande_conseiller",
+        "hors_perimetre",
+    ]
+)
+def test_classifier_demande_email(
+    monkeypatch,
+    reponse_attendue
+):
+    modele = MagicMock()
+    modele.invoke.return_value.content = reponse_attendue
+
+    monkeypatch.setattr(
+        "agent.traitement_emails.obtenir_modele",
+        lambda: modele
+    )
+
+    resultat = classifier_demande_email(
+        "Je souhaite contacter votre agence."
+    )
+
+    assert resultat == reponse_attendue
+
+
+def test_refuser_categorie_inconnue(monkeypatch):
+    modele = MagicMock()
+    modele.invoke.return_value.content = "envoyer_tous_les_clients"
+
+    monkeypatch.setattr(
+        "agent.traitement_emails.obtenir_modele",
+        lambda: modele
+    )
+
+    with pytest.raises(ValueError):
+        classifier_demande_email("Bonjour")
