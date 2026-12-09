@@ -411,7 +411,7 @@ def marquer_email_en_erreur(id_message):
 
 
 def obtenir_messages_suivis():
-    """Récupérer les identifiants des messages et conversations suivis."""
+    """Récupérer les identifiants, conversations et statuts des messages suivis."""
 
     connexion = obtenir_connexion()
 
@@ -419,7 +419,7 @@ def obtenir_messages_suivis():
         curseur = connexion.cursor()
 
         curseur.execute("""
-            SELECT id_message, thread_id
+            SELECT id_message, thread_id, statut
             FROM emails_suivis
         """)
 
@@ -428,7 +428,8 @@ def obtenir_messages_suivis():
         return [
             {
                 "id_message": message[0],
-                "thread_id": message[1]
+                "thread_id": message[1],
+                "statut": message[2]
             }
             for message in messages
         ]

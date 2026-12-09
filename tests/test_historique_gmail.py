@@ -271,3 +271,67 @@ def test_detecter_nouvelle_reponse_sans_retraiter_anciens_messages(
     assert demandes[0]["id"] == "nouvelle_reponse"
     assert demandes[0]["thread_id"] == "thread_001"
     assert "400000 FCFA" in demandes[0]["contenu"]
+
+
+
+def test_recuperer_email_en_erreur_pour_une_nouvelle_tentative(
+    monkeypatch
+):
+    import base64
+
+    # Simuler un email déjà enregistré avec le statut "erreur".
+    monkeypatch.setattr(
+        gmail_service,
+        "obtenir_messages_suivis",
+        lambda: [
+            {
+                "id_message": "email_en_erreur",
+                "thread_id": "thread_002",
+                "statut": "erreur"
+            }
+        ]
+    )
+
+    monkeypatch.setattr(
+        gmail_service,
+        "obtenir_ou_creer_libelle",
+        lambda service, nom: "label_001"
+    )
+
+    contenu = "Je cherche un appartement à Mermoz."
+
+    contenu_encode = base64.urlsafe_b64encode(
+        contenu.encode("utf-8")
+    ).decode("utf-8")
+
+    message = {
+        "id": "email_en_erreur",
+        "threadId": "thread_002",
+        "labelIds": ["INBOX"],
+        "payload": {
+            "mimeType": "text/plain",
+            "headers": [
+                {
+                    "name": "From",
+                    "value": "client@email.com"
+                }
+            ],
+            "body": {
+                "data": contenu_encode
+            }
+        }
+    }
+
+    conversation = {
+        "messages": [message]
+    }
+
+    service = FauxServiceGmail(conversation)
+
+    demandes = gmail_service.lister_demandes_a_traiter(service)
+
+    # L'email en erreur doit être récupéré.
+    assert len(demandes) == 1
+    assert demandes[0]["id"] == "email_en_erreur"
+    assert demandes[0]["thread_id"] == "thread_002"
+    assert "appartement à Mermoz" in demandes[0]["contenu"]

@@ -129,7 +129,7 @@ def extraire_corps_message(payload):
 
 
 def lister_demandes_a_traiter(service):
-    """Récupérer les emails à traiter et les nouvelles réponses suivies."""
+    """Récupérer les emails à traiter, les nouvelles réponses et les emails en erreur."""
 
     id_libelle = obtenir_ou_creer_libelle(
         service,
@@ -148,10 +148,13 @@ def lister_demandes_a_traiter(service):
     # 2. Récupérer les conversations déjà connues de notre application.
     messages_suivis = obtenir_messages_suivis()
 
-    ids_suivis = {
-        message["id_message"]
+    # Associer chaque identifiant de message à son statut.
+    statuts_suivis = {
+        message["id_message"]: message.get("statut")
         for message in messages_suivis
     }
+
+    ids_suivis = set(statuts_suivis.keys())
 
     threads_suivis = {
         message["thread_id"]
@@ -194,13 +197,22 @@ def lister_demandes_a_traiter(service):
 
         id_message = details["id"]
 
+        # Ignorer les messages déjà traités ou en cours.
+        # En revanche, autoriser la récupération des messages en erreur.
+        if (
+            id_message in ids_suivis
+            and statuts_suivis.get(id_message) != "erreur"
+        ):
+            continue
+
         if id_message in ids_ajoutes:
             continue
 
         demandes.append(construire_demande(details))
         ids_ajoutes.add(id_message)
 
-    # 4. Rechercher les nouvelles réponses dans les conversations suivies.
+    # 4. Rechercher les nouvelles réponses et les messages en erreur
+    # dans les conversations suivies.
     for thread_id in threads_suivis:
 
         conversation = service.users().threads().get(
@@ -214,8 +226,12 @@ def lister_demandes_a_traiter(service):
         for details in messages_conversation:
             id_message = details["id"]
 
-            # Ne pas récupérer les messages déjà enregistrés.
-            if id_message in ids_suivis:
+            # Ignorer les messages déjà traités ou en cours.
+            # Autoriser ceux dont le statut est "erreur".
+            if (
+                id_message in ids_suivis
+                and statuts_suivis.get(id_message) != "erreur"
+            ):
                 continue
 
             # Ne pas récupérer les messages envoyés par notre agence.
