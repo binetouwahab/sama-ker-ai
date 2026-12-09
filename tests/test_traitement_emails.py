@@ -325,3 +325,118 @@ def test_repartition_automatique_conseiller(monkeypatch):
     assert resultat["id_brouillon"] == "draft-auto"
 
     fonction_transfert.assert_called_once()
+
+
+
+
+def test_transmettre_historique_au_classificateur_et_a_extracteur(monkeypatch):
+    historique_fictif = (
+        "Expéditeur : client@gmail.com\n"
+        "Message : Je cherche un appartement à Mermoz."
+    )
+
+    # Simuler la récupération de l'historique Gmail
+    monkeypatch.setattr(
+        traitement_emails,
+        "obtenir_historique_conversation",
+        lambda service, thread_id, id_message_actuel=None: historique_fictif
+    )
+
+    # Récupérer les historiques transmis aux deux fonctions
+    historiques_recus = {}
+
+    def faux_classificateur(contenu, historique_conversation=""):
+        historiques_recus["classificateur"] = historique_conversation
+        return "recherche_logement"
+
+    def faux_extracteur(contenu, historique_conversation=""):
+        historiques_recus["extracteur"] = historique_conversation
+        return {
+            "type_bien": "appartement",
+            "quartier": "Mermoz",
+            "loyer_max": 400000,
+            "nombre_pieces": 3
+        }
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "classifier_demande_email",
+        faux_classificateur
+    )
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "extraire_criteres_demande",
+        faux_extracteur
+    )
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "rechercher_logements_pour_demande",
+        lambda criteres: []
+    )
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "generer_reponse_email",
+        lambda criteres, logements: "Réponse de test."
+    )
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "creer_brouillon_reponse",
+        lambda *args, **kwargs: {"id": "draft-test"}
+    )
+
+    service = MagicMock()
+
+    resultat = traiter_demande_email(
+        service,
+        {
+            "id": "message-123",
+            "thread_id": "thread-456",
+            "contenu": "Je confirme ma recherche."
+        }
+    )
+
+    assert resultat["categorie"] == "recherche_logement"
+    assert historiques_recus["classificateur"] == historique_fictif
+    assert historiques_recus["extracteur"] == historique_fictif
+
+
+
+
+def test_conserver_anciens_criteres_dans_une_conversation(monkeypatch):
+    historique = "Je cherche un appartement à Mermoz."
+    nouveau_message = "Mon budget maximum est de 400000 FCFA."
+
+    criteres_attendus = {
+        "type_bien": "appartement",
+        "quartier": "Mermoz",
+        "loyer_max": 400000,
+        "nombre_pieces": None
+    }
+
+    modele = MagicMock()
+    modele.invoke.return_value.content = json.dumps(criteres_attendus)
+
+    monkeypatch.setattr(
+        traitement_emails,
+        "obtenir_modele",
+        lambda: modele
+    )
+
+    resultat = traitement_emails.extraire_criteres_demande(
+        nouveau_message,
+        historique_conversation=historique
+    )
+
+    # Vérifier que les anciens et les nouveaux messages
+    # sont bien transmis au modèle.
+    messages_envoyes = str(modele.invoke.call_args)
+
+    assert historique in messages_envoyes
+    assert nouveau_message in messages_envoyes
+
+    # Vérifier les critères extraits.
+    assert resultat == criteres_attendus

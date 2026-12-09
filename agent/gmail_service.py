@@ -5,6 +5,8 @@ from google.oauth2.credentials import Credentials
 from google_auth_oauthlib.flow import InstalledAppFlow
 from googleapiclient.discovery import build
 import os
+
+from database.database import obtenir_messages_suivis
 from dotenv import load_dotenv
 
 from email.mime.text import MIMEText
@@ -125,29 +127,42 @@ def extraire_corps_message(payload):
     return ""
 
 
+
 def lister_demandes_a_traiter(service):
-    """Lire les emails portant le libellé 'à traiter'."""
+    """Récupérer les emails à traiter et les nouvelles réponses suivies."""
 
     id_libelle = obtenir_ou_creer_libelle(
         service,
         "à traiter"
     )
 
+    # 1. Récupérer les emails portant le libellé « à traiter ».
     resultats = service.users().messages().list(
         userId="me",
         labelIds=[id_libelle],
         maxResults=20
     ).execute()
 
-    messages = resultats.get("messages", [])
-    demandes = []
+    messages_libelles = resultats.get("messages", [])
 
-    for message in messages:
-        details = service.users().messages().get(
-            userId="me",
-            id=message["id"],
-            format="full"
-        ).execute()
+    # 2. Récupérer les conversations déjà connues de notre application.
+    messages_suivis = obtenir_messages_suivis()
+
+    ids_suivis = {
+        message["id_message"]
+        for message in messages_suivis
+    }
+
+    threads_suivis = {
+        message["thread_id"]
+        for message in messages_suivis
+    }
+
+    demandes = []
+    ids_ajoutes = set()
+
+    def construire_demande(details):
+        """Transformer un message Gmail en demande exploitable."""
 
         entetes = details["payload"].get("headers", [])
 
@@ -156,7 +171,7 @@ def lister_demandes_a_traiter(service):
             for entete in entetes
         }
 
-        demandes.append({
+        return {
             "id": details["id"],
             "thread_id": details["threadId"],
             "expediteur": informations.get("from", ""),
@@ -167,7 +182,57 @@ def lister_demandes_a_traiter(service):
             "contenu": extraire_corps_message(
                 details["payload"]
             )
-        })
+        }
+
+    # 3. Traiter les emails portant le libellé.
+    for message in messages_libelles:
+        details = service.users().messages().get(
+            userId="me",
+            id=message["id"],
+            format="full"
+        ).execute()
+
+        id_message = details["id"]
+
+        if id_message in ids_ajoutes:
+            continue
+
+        demandes.append(construire_demande(details))
+        ids_ajoutes.add(id_message)
+
+    # 4. Rechercher les nouvelles réponses dans les conversations suivies.
+    for thread_id in threads_suivis:
+
+        conversation = service.users().threads().get(
+            userId="me",
+            id=thread_id,
+            format="full"
+        ).execute()
+
+        messages_conversation = conversation.get("messages", [])
+
+        for details in messages_conversation:
+            id_message = details["id"]
+
+            # Ne pas récupérer les messages déjà enregistrés.
+            if id_message in ids_suivis:
+                continue
+
+            # Ne pas récupérer les messages envoyés par notre agence.
+            libelles_message = details.get("labelIds", [])
+
+            if "SENT" in libelles_message:
+                continue
+
+            if "DRAFT" in libelles_message or "TRASH" in libelles_message:
+                continue
+
+            # Éviter les doublons entre les deux recherches.
+            if id_message in ids_ajoutes:
+                continue
+
+            demandes.append(construire_demande(details))
+            ids_ajoutes.add(id_message)
 
     return demandes
 
