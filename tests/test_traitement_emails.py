@@ -204,7 +204,7 @@ from agent.traitement_emails import traiter_demande_email
 def test_email_hors_perimetre_ne_cree_pas_de_brouillon(monkeypatch):
     monkeypatch.setattr(
         "agent.traitement_emails.classifier_demande_email",
-        lambda contenu: "hors_perimetre"
+        lambda contenu, historique_conversation="": "hors_perimetre"
     )
 
     service = MagicMock()
@@ -222,7 +222,7 @@ def test_email_hors_perimetre_ne_cree_pas_de_brouillon(monkeypatch):
 def test_demande_conseiller_cree_un_transfert(monkeypatch):
     monkeypatch.setattr(
         "agent.traitement_emails.classifier_demande_email",
-        lambda contenu: "demande_conseiller"
+        lambda contenu, historique_conversation="": "demande_conseiller"
     )
 
     transfert_fictif = {
@@ -251,7 +251,7 @@ def test_demande_conseiller_cree_un_transfert(monkeypatch):
 def test_recherche_logement_cree_une_reponse(monkeypatch):
     monkeypatch.setattr(
         "agent.traitement_emails.classifier_demande_email",
-        lambda contenu: "recherche_logement"
+        lambda contenu, historique_conversation="": "recherche_logement"
     )
 
     monkeypatch.setattr(
@@ -296,7 +296,7 @@ def test_recherche_logement_cree_une_reponse(monkeypatch):
 def test_repartition_automatique_conseiller(monkeypatch):
     monkeypatch.setattr(
         "agent.traitement_emails.classifier_demande_email",
-        lambda contenu: "demande_conseiller"
+        lambda contenu, historique_conversation="": "demande_conseiller"
     )
 
     monkeypatch.setattr(
