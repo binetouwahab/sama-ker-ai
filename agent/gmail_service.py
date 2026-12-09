@@ -296,3 +296,77 @@ def envoyer_brouillon_valide(
     ).execute()
 
     return message_envoye
+
+
+def creer_brouillon_transfert(service, demande, numero_conseiller):
+    """Créer un brouillon de transfert vers un conseiller."""
+
+    adresse_conseiller = obtenir_email_conseiller(
+        numero_conseiller
+    )
+
+    sujet = demande.get("sujet", "Demande d'un client")
+
+    if not sujet.lower().startswith(("tr:", "fwd:")):
+        sujet = f"Tr : {sujet}"
+
+    contenu_transfert = f"""
+Bonjour,
+
+Je vous transfère cette demande pour prise en charge.
+
+Voici les informations du client :
+
+Expéditeur : {demande.get("expediteur", "")}
+Date : {demande.get("date", "")}
+Sujet : {demande.get("sujet", "")}
+
+Message original :
+----------------------------------------
+
+{demande.get("contenu", "")}
+
+----------------------------------------
+
+Merci de prendre en charge cette demande.
+
+Cordialement,
+L'équipe de l'agence
+"""
+
+    message = MIMEText(
+        contenu_transfert,
+        "plain",
+        "utf-8"
+    )
+
+    message["To"] = adresse_conseiller
+    message["Subject"] = sujet
+
+    message_brut = base64.urlsafe_b64encode(
+        message.as_bytes()
+    ).decode("utf-8")
+
+    brouillon = service.users().drafts().create(
+        userId="me",
+        body={
+            "message": {
+                "raw": message_brut
+            }
+        }
+    ).execute()
+
+    changer_libelle_message(
+        service,
+        demande["id"],
+        "à traiter",
+        "en attente de validation"
+    )
+
+    return {
+        "id_brouillon": brouillon["id"],
+        "id_message_original": demande["id"],
+        "numero_conseiller": numero_conseiller,
+        "destinataire": adresse_conseiller,
+        "statut": "en attente de validation"
+    }
