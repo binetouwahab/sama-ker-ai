@@ -1,9 +1,12 @@
 import argparse
+import unicodedata
+
 from fastmcp import FastMCP
 
 from database.database import (
     rechercher_biens as rechercher_biens_db,
-    obtenir_bien_par_id
+    obtenir_bien_par_id,
+    obtenir_tous_les_biens
 )
 
 
@@ -93,12 +96,42 @@ def detail_bien(id_bien: int) -> dict:
 
 
 
+def _ordre_alphabetique(texte: str) -> str:
+    """Clé de tri qui ignore accents et majuscules (Sacré-Cœur après Rufisque)."""
+
+    sans_accents = unicodedata.normalize("NFKD", texte)
+    return "".join(c for c in sans_accents if not unicodedata.combining(c)).casefold()
+
+
+def zones_couvertes() -> str:
+    """
+    Quartiers où l'agence a des biens, lus dans le catalogue.
+
+    La liste suit le catalogue : un bien ajouté dans un nouveau
+    quartier y apparaît sans modifier ce fichier.
+    """
+
+    try:
+        quartiers = sorted(
+            {bien[2].strip() for bien in obtenir_tous_les_biens() if bien[2]},
+            key=_ordre_alphabetique,
+        )
+    except Exception:
+        quartiers = []
+
+    if not quartiers:
+        return "Consultez le catalogue pour connaître les quartiers disponibles."
+    if len(quartiers) == 1:
+        return f"{quartiers[0]}."
+    return ", ".join(quartiers[:-1]) + f" et {quartiers[-1]}."
+
+
 @mcp.resource("agence://informations")
 def informations_agence() -> str:
     """
     Informations générales sur l'agence immobilière.
     """
-    return """
+    return f"""
     INFORMATIONS SUR L'AGENCE IMMOBILIÈRE
 
     Horaires de visite :
@@ -109,8 +142,7 @@ def informations_agence() -> str:
     Les visites se font uniquement sur rendez-vous.
 
     Zones couvertes :
-    Almadies, Mermoz, Sacré-Cœur, Ouakam,
-    Ngor et Liberté 6.
+    {zones_couvertes()}
 
     Conditions de location :
     - Fournir une pièce d'identité valide.

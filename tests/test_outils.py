@@ -101,3 +101,22 @@ def test_extraire_biens_trouves_par_les_outils_du_catalogue():
 
     # Seuls les biens de la dernière question, sans doublon.
     assert extraire_biens_trouves(messages) == [bien]
+
+
+def test_zones_couvertes_suivent_le_catalogue(monkeypatch, tmp_path):
+    """La ressource agence://informations liste les quartiers du catalogue."""
+    preparer_base_test(monkeypatch, tmp_path)
+
+    database.ajouter_bien("Appartement", "Sacré-Cœur", "Rue SC 15", 250000, 3)
+    database.ajouter_bien("Maison", "Rufisque", "Cité Tacko", 175000, 3)
+    database.ajouter_bien("Appartement", "Almadies", "Route des Almadies", 350000, 3)
+    database.ajouter_bien("Maison", "Almadies", "Virage", 500000, 5, disponible=0)
+
+    assert serveur.zones_couvertes() == "Almadies, Rufisque et Sacré-Cœur."
+    assert "Almadies, Rufisque et Sacré-Cœur." in serveur.informations_agence()
+
+
+def test_zones_couvertes_catalogue_vide(monkeypatch, tmp_path):
+    preparer_base_test(monkeypatch, tmp_path)
+
+    assert "Consultez le catalogue" in serveur.zones_couvertes()
