@@ -600,3 +600,55 @@ def envoyer_transfert_valide(
     )
 
     return message_envoye
+
+def mettre_a_jour_brouillon(service, id_brouillon, nouveau_texte):
+    """
+    Remplacer le texte d'un brouillon en conservant son destinataire,
+    son sujet et son fil de discussion.
+
+    Permet au conseiller de corriger la réponse avant de l'approuver.
+    """
+
+    brouillon = service.users().drafts().get(
+        userId="me",
+        id=id_brouillon,
+        format="full"
+    ).execute()
+
+    ancien_message = brouillon["message"]
+
+    entetes = {
+        entete["name"].lower(): entete["value"]
+        for entete in ancien_message.get("payload", {}).get("headers", [])
+    }
+
+    message = MIMEText(nouveau_texte, "plain", "utf-8")
+
+    for nom_entete in ("To", "Subject", "In-Reply-To", "References"):
+        valeur = entetes.get(nom_entete.lower())
+        if valeur:
+            message[nom_entete] = valeur
+
+    corps = {
+        "raw": base64.urlsafe_b64encode(
+            message.as_bytes()
+        ).decode("utf-8")
+    }
+
+    if ancien_message.get("threadId"):
+        corps["threadId"] = ancien_message["threadId"]
+
+    return service.users().drafts().update(
+        userId="me",
+        id=id_brouillon,
+        body={"id": id_brouillon, "message": corps}
+    ).execute()
+
+
+def supprimer_brouillon(service, id_brouillon):
+    """Supprimer un brouillon refusé pour qu'il ne puisse pas partir."""
+
+    service.users().drafts().delete(
+        userId="me",
+        id=id_brouillon
+    ).execute()
