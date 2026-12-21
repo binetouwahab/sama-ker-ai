@@ -36,7 +36,7 @@ def afficher():
     entete(
         "Google Calendar · Africa/Dakar",
         "Agenda des conseillers",
-        "Visites de 45 minutes, du lundi au samedi de 9 h à 18 h. "
+        "Visites de 45 minutes, du lundi au vendredi de 9 h à 18 h, le samedi de 9 h à 13 h. "
         "Les créneaux affichés sont ceux que l'agent peut proposer.",
     )
 

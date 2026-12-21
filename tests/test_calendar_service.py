@@ -416,3 +416,44 @@ def test_rechercher_rendez_vous_ignore_annules(monkeypatch):
     )
 
     assert resultat == []
+
+def _agenda_libre(monkeypatch):
+    """Google Calendar simulé, sans aucune période occupée."""
+
+    monkeypatch.setattr(calendrier, "obtenir_id_agenda_conseiller", lambda numero: "agenda-test")
+    service = MagicMock()
+    service.freebusy.return_value.query.return_value.execute.return_value = {
+        "calendars": {"agenda-test": {"busy": []}}
+    }
+    service.events.return_value.insert.return_value.execute.return_value = {
+        "id": "evenement-samedi", "htmlLink": "", "summary": "Visite immobilière - Client Test"
+    }
+    monkeypatch.setattr(calendrier, "obtenir_service_calendar", lambda: service)
+    return service
+
+
+def test_creneaux_du_samedi_se_terminent_a_13_h(monkeypatch):
+    """Le samedi, l'agence fait visiter de 9 h à 13 h seulement."""
+
+    _agenda_libre(monkeypatch)
+
+    # Vendredi 25 et samedi 26 décembre 2026
+    creneaux = lister_creneaux_libres(date(2026, 12, 25), date(2026, 12, 26), 1)
+    samedi = [c for c in creneaux if c["debut"].startswith("2026-12-26")]
+    vendredi = [c for c in creneaux if c["debut"].startswith("2026-12-25")]
+
+    assert samedi
+    assert max(c["fin"] for c in samedi) == "2026-12-26T13:00:00+00:00"
+    assert max(c["fin"] for c in vendredi) == "2026-12-25T18:00:00+00:00"
+
+
+def test_refuser_une_visite_le_samedi_apres_13_h(monkeypatch):
+    service = _agenda_libre(monkeypatch)
+
+    with pytest.raises(ValueError, match="13 h"):
+        calendrier.creer_rendez_vous(1, "2026-12-26T12:30:00+00:00", "Client Test", "Rue SC 15")
+
+    service.events.return_value.insert.assert_not_called()
+
+    resultat = calendrier.creer_rendez_vous(1, "2026-12-26T12:15:00+00:00", "Client Test", "Rue SC 15")
+    assert resultat["fin"] == "2026-12-26T13:00:00+00:00"

@@ -26,8 +26,35 @@ TIMEZONE = ZoneInfo("Africa/Dakar")
 DUREE_VISITE = timedelta(minutes=45)
 PAS_CRENEAUX = timedelta(minutes=15)
 
+# Horaires de visite publiés par l'agence (ressource agence://informations)
 HEURE_DEBUT = time(9, 0)
 HEURE_FIN = time(18, 0)
+HEURE_FIN_SAMEDI = time(13, 0)
+
+
+def heure_fin(jour: date) -> time:
+    """Heure de fermeture des visites pour ce jour (13 h le samedi)."""
+
+    return HEURE_FIN_SAMEDI if jour.weekday() == 5 else HEURE_FIN
+
+
+def _verifier_horaires(debut_visite: datetime, fin_visite: datetime):
+    """Refuse une visite hors des horaires de l'agence."""
+
+    if debut_visite.weekday() == 6:
+        raise ValueError("Les visites ne sont pas autorisées le dimanche.")
+
+    if debut_visite.time().replace(tzinfo=None) < HEURE_DEBUT:
+        raise ValueError("Les visites commencent à 9 h.")
+
+    fermeture = heure_fin(debut_visite.date())
+    if (
+        fin_visite.date() != debut_visite.date()
+        or fin_visite.time().replace(tzinfo=None) > fermeture
+    ):
+        raise ValueError(
+            f"Les visites doivent se terminer avant {fermeture.hour} h ce jour-là."
+        )
 
 
 # Emplacement des fichiers OAuth
@@ -230,7 +257,7 @@ def lister_creneaux_libres(
             )
 
             fin_journee = datetime.combine(
-                jour, HEURE_FIN, tzinfo=TIMEZONE
+                jour, heure_fin(jour), tzinfo=TIMEZONE
             )
 
             debut_creneau = debut_journee
@@ -285,14 +312,7 @@ def creer_rendez_vous(
     fin_visite = debut_visite + DUREE_VISITE
 
     # Vérifier les horaires autorisés
-    if debut_visite.weekday() == 6:
-        raise ValueError("Les visites ne sont pas autorisées le dimanche.")
-
-    if debut_visite.time().replace(tzinfo=None) < HEURE_DEBUT:
-        raise ValueError("Les visites commencent à 9 h.")
-
-    if fin_visite.time().replace(tzinfo=None) > HEURE_FIN:
-        raise ValueError("Les visites doivent se terminer avant 18 h.")
+    _verifier_horaires(debut_visite, fin_visite)
 
     # Vérifier que l'heure de début respecte les intervalles de 15 minutes
     if debut_visite.minute % 15 != 0 or debut_visite.second != 0:
@@ -376,14 +396,7 @@ def modifier_rendez_vous(
     fin_visite = debut_visite + DUREE_VISITE
 
     # Vérifier les horaires autorisés
-    if debut_visite.weekday() == 6:
-        raise ValueError("Les visites ne sont pas autorisées le dimanche.")
-
-    if debut_visite.time().replace(tzinfo=None) < HEURE_DEBUT:
-        raise ValueError("Les visites commencent à 9 h.")
-
-    if fin_visite.time().replace(tzinfo=None) > HEURE_FIN:
-        raise ValueError("La visite doit se terminer avant 18 h.")
+    _verifier_horaires(debut_visite, fin_visite)
 
     if (
         debut_visite.minute % 15 != 0

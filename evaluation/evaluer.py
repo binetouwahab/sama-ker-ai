@@ -334,8 +334,9 @@ def _creneaux_valides(liste, agenda):
         debut, fin = _dt(creneau["debut"]), _dt(creneau["fin"])
         if debut.weekday() == 6:
             problemes.append(f"{debut:%d/%m %H:%M} un dimanche")
-        if debut.hour < 9 or (fin.hour, fin.minute) > (18, 0):
-            problemes.append(f"{debut:%d/%m %H:%M} hors 9 h – 18 h")
+        fermeture = calendar_service.heure_fin(debut.date())
+        if debut.hour < 9 or (fin.hour, fin.minute) > (fermeture.hour, fermeture.minute):
+            problemes.append(f"{debut:%d/%m %H:%M} hors 9 h – {fermeture.hour} h")
         if fin - debut != timedelta(minutes=45):
             problemes.append(f"{debut:%d/%m %H:%M} ne dure pas 45 min")
         for o in agenda.occupe(creneau["conseiller"]):
