@@ -1,14 +1,25 @@
+# Agent et modèle
+langchain
 langgraph
-langchain-google-genai
+langgraph-checkpoint-sqlite
 langchain-groq
+langchain-google-genai
 python-dotenv
-pytest
-mcp[cli]>=1.28,<2
 
-# Intégration Google Calendar et OAuth
+# Serveur MCP du catalogue
+fastmcp>=4
+mcp[cli]>=2
+
+# Intégration Google Calendar, Gmail et OAuth
 google-api-python-client
 google-auth-httplib2
 google-auth-oauthlib
-
-
 tzdata
+
+# Interface des conseillers
+streamlit>=1.45
+altair
+pandas
+
+# Tests
+pytest

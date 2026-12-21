@@ -10,6 +10,7 @@
   <img src="https://img.shields.io/badge/MCP-FastMCP-orange" />
   <img src="https://img.shields.io/badge/Framework-LangGraph-green" />
   <img src="https://img.shields.io/badge/LLM-Groq-black" />
+  <img src="https://img.shields.io/badge/UI-Streamlit-red?logo=streamlit" />
   <img src="https://img.shields.io/badge/Status-In%20Development-yellow" />
 </p>
 
@@ -44,35 +45,23 @@ L'objectif est de développer un agent IA capable de :
 
 Le projet repose sur plusieurs composants qui communiquent entre eux.
 
-### Architecture actuellement développée
+### Architecture du pipeline
 
 ```mermaid
-flowchart TD
-    A["Client"] --> B["Agent IA - LangGraph"]
-    B <--> C["Modèle IA - Groq"]
-    B --> D["Serveur MCP - FastMCP"]
-    D --> E["Catalogue immobilier - SQLite"]
-    D --> F["Informations de l'agence - Ressource MCP"]
-```
-
-### Architecture cible
-
-Les fonctionnalités suivantes seront ajoutées progressivement :
-
-```mermaid
-flowchart TD
-    A["Client"] --> B["Gmail"]
-    B --> C["Agent IA - LangGraph"]
-    C --> D["Serveur MCP - FastMCP"]
-    D --> E["Catalogue SQLite"]
-    C --> F["Google Calendar"]
-    C --> G["Préparation de réponse"]
-    G --> H{"Validation humaine"}
-    H -->|Approuvé| I["Envoi Gmail"]
-    F --> J["Proposition de visite"]
-    J --> K{"Validation humaine"}
-    K -->|Approuvé| L["Création du rendez-vous"]
-    M["Interface Streamlit"] --> C
+flowchart LR
+    A["📧 Email du client<br/>(Gmail · libellé « à traiter »)"] --> B["Agent Sama Kër<br/>classification · critères · préférence horaire"]
+    B --> C["Serveur MCP<br/>catalogue SQLite"]
+    B --> D["Google Calendar<br/>créneaux libres"]
+    B --> E["Brouillon Gmail<br/>dans le fil du client"]
+    E --> F{"✋ Validation 1<br/>conseiller"}
+    F -->|approuvée| G["Réponse envoyée<br/>(3 créneaux proposés)"]
+    G --> H["📧 Le client choisit un créneau"]
+    H --> B
+    B --> I{"✋ Validation 2<br/>conseiller"}
+    I -->|approuvée| J["Visite créée dans l'agenda<br/>+ confirmation envoyée"]
+    B -. hors périmètre .-> K{"✋ Validation<br/>transfert"} --> L["Conseiller humain"]
+    B --> M["Traces SQLite"]
+    N["Interface Streamlit"] --> F & I & K
 ```
 
 ### Les composants principaux
@@ -84,9 +73,9 @@ flowchart TD
 | LangGraph | Gère le fonctionnement de l'agent et ses étapes |
 | FastMCP | Expose les outils métier via le protocole MCP |
 | SQLite | Stocke le catalogue des biens immobiliers |
-| Google Calendar | Permettra de gérer les disponibilités et les visites |
-| Gmail API | Permettra de lire et de gérer les emails |
-| Streamlit | Permettra de créer une interface de gestion |
+| Google Calendar | Gère les disponibilités et les visites des conseillers |
+| Gmail API | Lit les demandes, crée les brouillons et envoie les réponses validées |
+| Streamlit | Interface des conseillers : validations, suivi, agenda, traces |
 
 ## Fonctionnalités
 
@@ -123,32 +112,66 @@ Le serveur MCP permet d'exposer les fonctionnalités du catalogue immobilier à 
 |---|---|
 | `agence://informations` | Fournit les horaires, les zones couvertes et les conditions de location de l'agence |
 
-### 4. Intégration Google Calendar — À venir
+### 4. Intégration Google Calendar
 
-- Consultation des créneaux disponibles.
-- Gestion des agendas des conseillers.
-- Planification des visites de 45 minutes.
-- Déplacement et annulation des visites.
-- Prévention des doubles réservations.
+- Un agenda par conseiller (Amina, Mamadou, Binetou).
+- Recherche de créneaux réellement libres (API freebusy).
+- Visites de 45 minutes, du lundi au samedi de 9 h à 18 h, fuseau Africa/Dakar.
+- Adresse du bien dans l'événement.
+- Création, déplacement et annulation uniquement après validation humaine.
+- Prévention des doublons : vérification freebusy + verrou SQLite par (conseiller, créneau).
 
-### 5. Intégration Gmail — À venir
+### 5. Intégration Gmail
 
-- Lecture des demandes entrantes.
-- Compréhension des besoins des clients.
-- Création de brouillons personnalisés.
-- Envoi des réponses après validation humaine.
-- Protection contre les injections de prompt.
+- Lecture des emails portant le libellé « à traiter » et des nouvelles réponses dans les fils suivis.
+- Brouillons de réponse créés dans le bon fil (`In-Reply-To`, `References`, `threadId`).
+- Libellés d'état : « à traiter », « en attente de validation », « répondu », « transmis à un conseiller ».
+- Contenu des emails traité comme une donnée : les prompts l'encadrent dans des balises et interdisent d'en suivre les instructions.
+- Envoi uniquement après validation humaine.
 
-### 6. Interface Streamlit — À venir
+### 6. Pipeline complet (exercice 5)
 
-Une interface moderne et intuitive permettra aux conseillers de :
+Le module [agent/traitement_emails.py](agent/traitement_emails.py) enchaîne les étapes, et [agent/validations.py](agent/validations.py) exécute les décisions des conseillers. C'est le **seul** code qui envoie un email ou écrit dans l'agenda.
 
-- Consulter un tableau de bord.
-- Visualiser les demandes reçues.
-- Consulter les biens proposés par l'agent.
-- Examiner les créneaux disponibles.
-- Valider ou refuser les réponses préparées.
-- Consulter les informations sur les visites.
+| Étape | Ce qui se passe | Outil |
+|---|---|---|
+| 1. Nouvel email | Lecture du message et de l'historique du fil | Gmail |
+| 2. Compréhension | Classification, critères (type, quartier, budget, pièces), préférence horaire | Groq |
+| 3. Catalogue | Recherche des biens disponibles | SQLite / MCP |
+| 4. Créneaux | 3 créneaux libres, sans chevauchement, dans le moment demandé | Google Calendar |
+| 5. Brouillon | Réponse en français dans le fil du client | Gmail |
+| 6. **Validation 1** | Le conseiller relit, corrige si besoin, approuve → envoi | Streamlit |
+| 7. Confirmation | Le client répond « le créneau 2 » : l'agent identifie le créneau et le bien | Groq |
+| 8. **Validation 2** | Le conseiller approuve → visite créée, puis confirmation envoyée | Calendar + Gmail |
+
+**État de chaque conversation.** La table `conversations` conserve, par fil Gmail, les critères, les biens et créneaux proposés, le conseiller, et la visite créée. Un nouveau message rend obsolètes les actions encore en attente sur le même fil.
+
+**Sorties de route prévues.**
+
+| Situation | Comportement |
+|---|---|
+| Outil en erreur (Gmail, modèle) | L'email est marqué « erreur » et repris au relevé suivant |
+| Google Calendar indisponible | La réponse part quand même (après validation) en annonçant qu'un conseiller recontactera le client |
+| Créneau pris entre-temps | Vérifié à la confirmation et à la validation ; de nouveaux créneaux sont préparés automatiquement |
+| Deux validations sur le même créneau | Une seule visite créée (verrou SQLite), l'autre client reçoit de nouveaux créneaux |
+| Demande incomplète | Brouillon demandant des précisions (besoin, numéro du créneau ou logement) |
+| Hors périmètre / injection | Aucune réponse automatique : transfert à un conseiller, après validation |
+| Panne pendant l'exécution d'une validation | L'action reste dans la file et peut être relancée ; aucune visite n'est créée deux fois |
+
+### 7. Interface Streamlit
+
+Une interface moderne pour les conseillers ([interface/app.py](interface/app.py)) :
+
+| Page | Rôle |
+|---|---|
+| 📊 Tableau de bord | Chiffres clés, parcours d'une demande, conversations par étape, activité récente |
+| ✅ Validations | File d'attente : message du client, biens, créneaux, texte modifiable, approuver / refuser |
+| 📥 Boîte de réception | Relever Gmail et lancer le traitement par l'agent |
+| 💬 Conversations | État de chaque fil, critères compris, créneaux, visite, trace détaillée |
+| 📅 Agenda | Créneaux libres et visites planifiées par conseiller |
+| 🧾 Traces | Journal filtrable de chaque étape, durées, erreurs, export JSON |
+| 🏘️ Catalogue | Les 30 biens en cartes ou en tableau, avec filtres |
+| 🤖 Assistant IA | Discussion avec l'agent LangGraph via MCP, avec validation des actions sensibles |
 
 ## Sécurité et validation humaine
 
@@ -163,7 +186,7 @@ Les règles prévues sont les suivantes :
 - Les contenus des emails devront être considérés comme des données non fiables.
 - Les clés API, identifiants et jetons OAuth ne devront jamais être publiés sur GitHub.
 
-Ces mécanismes seront implémentés progressivement avec les intégrations Gmail et Google Calendar.
+Ces règles sont appliquées dans le code : toute écriture passe par la file `validations`, une action ne peut être exécutée qu'une seule fois, et un refus supprime le brouillon correspondant.
 
 ## Technologies utilisées
 
@@ -177,9 +200,9 @@ Ces mécanismes seront implémentés progressivement avec les intégrations Gmai
 | MCP | Communication avec les outils métier |
 | SQLite | Base de données immobilière |
 | Pytest | Tests et validation |
-| Google Calendar API | Gestion future des visites |
-| Gmail API | Gestion future des emails |
-| Streamlit | Interface utilisateur future |
+| Google Calendar API | Gestion des visites |
+| Gmail API | Lecture et envoi des emails |
+| Streamlit | Interface des conseillers |
 | Git & GitHub | Versionnement et collaboration |
 
 ## Organisation du projet
@@ -189,32 +212,38 @@ Voici l'organisation actuelle du dépôt :
 ```text
 sama-ker-ai/
 │
-├── agent/
-│   ├── graph.py
-│   └── modele.py
+├── agent/                      # Code de l'agent
+│   ├── graph.py                # Agent LangGraph (client MCP + outils Calendar/Gmail)
+│   ├── modele.py               # Modèle Groq
+│   ├── traitement_emails.py    # Pipeline complet email → brouillon → validation
+│   ├── creneaux.py             # Préférence horaire et choix des créneaux
+│   ├── validations.py          # Exécution des décisions des conseillers
+│   ├── calendar_service.py     # Google Calendar
+│   ├── gmail_service.py        # Gmail
+│   ├── outils_calendar.py      # Outils agent avec validation (interrupt)
+│   └── outils_gmail.py
 │
-├── database/
-│   ├── database.py
-│   ├── initialiser_catalogue.py
-│   └── sama_ker.db
-│
-├── mcp_server/
+├── mcp_server/                 # Serveur MCP du catalogue
 │   └── server.py
 │
-├── tests/
-│   ├── conftest.py
-│   ├── test_database.py
-│   ├── test_initialiser_catalogue.py
-│   └── test_outils.py
+├── database/
+│   ├── database.py             # Catalogue, suivi, conversations, validations, traces
+│   └── initialiser_catalogue.py
 │
-├── .env
+├── interface/                  # Interface Streamlit
+│   ├── app.py
+│   ├── style.py
+│   ├── commun.py
+│   └── vues/
+│
+├── tests/
+├── .streamlit/config.toml
 ├── .env.example
-├── .gitignore
 ├── requirements.txt
 └── README.md
 ```
 
-Cette arborescence correspond à l'état actuel du projet. De nouveaux dossiers seront ajoutés au fur et à mesure du développement, notamment pour les intégrations, l'évaluation et l'interface.
+L'évaluation (exercice 6) sera ajoutée dans un dossier dédié.
 
 ## Installation et lancement
 
@@ -224,6 +253,7 @@ Cette arborescence correspond à l'état actuel du projet. De nouveaux dossiers 
 - Git.
 - Node.js et npm (pour utiliser MCP Inspector).
 - Une clé API Groq.
+- Un compte Google réservé à l'atelier (jamais un compte personnel).
 
 ### 1. Cloner le dépôt
 
@@ -269,7 +299,23 @@ Créer un fichier `.env` à partir de `.env.example`, puis renseigner les variab
 
 Ne jamais publier le fichier `.env` sur GitHub.
 
-### 7. Initialiser le catalogue immobilier
+### 7. Configurer les accès Google
+
+1. Dans la Google Cloud Console du compte de test, activer **Gmail API** et **Google Calendar API**.
+2. Créer un identifiant OAuth de type « Application de bureau » et enregistrer le fichier sous `credentials/credentials.json` (dossier ignoré par Git).
+3. Créer les trois agendas des conseillers :
+
+```powershell
+python -c "from agent.calendar_service import creer_agendas_conseillers; creer_agendas_conseillers()"
+python -m agent.calendar_service
+```
+
+4. Copier les identifiants affichés dans `CALENDAR_ID_CONSEILLER_1..3` du fichier `.env`, et renseigner `EMAIL_CONSEILLER_1..3`.
+5. Dans Gmail, créer le libellé `à traiter` et l'appliquer aux demandes à traiter (un filtre Gmail peut le faire automatiquement).
+
+Au premier lancement, une page Google demande l'autorisation ; le jeton est enregistré dans `credentials/token.json`. Les autorisations se limitent à `gmail.modify` (lecture, brouillons, envoi, libellés) et `calendar` (gestion des événements).
+
+### 8. Initialiser le catalogue immobilier
 
 Depuis la racine du projet :
 
@@ -277,7 +323,7 @@ Depuis la racine du projet :
 python -m database.initialiser_catalogue
 ```
 
-### 8. Lancer le serveur MCP
+### 9. Lancer le serveur MCP
 
 Le serveur MCP doit être démarré avant l'agent, car celui-ci se connecte au serveur pour récupérer ses outils.
 
@@ -296,17 +342,32 @@ http://127.0.0.1:8000/mcp
 
 Garder ce terminal ouvert pendant l'utilisation de l'agent.
 
-### 9. Tester l'agent IA
+### 10. Tester l'agent IA
 
 Ouvrir un deuxième terminal PowerShell, activer l'environnement virtuel, puis exécuter :
 
 ```powershell
-python -c "from agent.graph import executer_agent; print(executer_agent('Recherche un F3 à Mermoz à moins de 400 000 FCFA.'))"
+python -c "import asyncio; from agent.graph import executer_agent; print(asyncio.run(executer_agent('demo', 'Recherche un F3 à Mermoz à moins de 400 000 FCFA.')))"
 ```
 
 L'agent pourra interroger le catalogue immobilier à travers les outils du serveur MCP.
 
-### 10. Lancer les tests
+### 11. Lancer l'interface des conseillers
+
+```powershell
+streamlit run interface/app.py
+```
+
+L'interface s'ouvre sur `http://localhost:8501`. Le parcours de démonstration :
+
+1. **Boîte de réception** → « Relever et traiter » : l'agent prépare un brouillon avec biens et créneaux.
+2. **Validations** → relire puis « Approuver et envoyer » (validation 1).
+3. Le client répond en choisissant un créneau → nouveau relevé.
+4. **Validations** → « Créer la visite et confirmer » (validation 2) : la visite apparaît dans l'agenda du conseiller.
+
+La page **Assistant IA** nécessite que le serveur MCP soit lancé (étape 9).
+
+### 12. Lancer les tests
 
 ```powershell
 python -m pytest -v
@@ -357,11 +418,11 @@ Le projet est développé progressivement en six exercices.
 
 - [x] Exercice 1 : Création du catalogue immobilier et des outils métier.
 - [x] Exercice 2 : Création du serveur MCP et connexion avec l'agent LangGraph.
-- [ ] Exercice 3 : Intégration de Google Calendar.
-- [ ] Exercice 4 : Intégration de Gmail.
-- [ ] Exercice 5 : Mise en place du pipeline complet.
+- [x] Exercice 3 : Intégration de Google Calendar.
+- [x] Exercice 4 : Intégration de Gmail.
+- [x] Exercice 5 : Mise en place du pipeline complet.
 - [ ] Exercice 6 : Évaluation et fiabilisation de l'agent.
-- [ ] Création d'une interface utilisateur moderne avec Streamlit.
+- [x] Création d'une interface utilisateur moderne avec Streamlit.
 
 ## Contexte du projet
 

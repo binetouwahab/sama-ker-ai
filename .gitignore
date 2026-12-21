@@ -7,3 +7,5 @@ credentials/
 token.json
 
 agent/graph_backup.py
+# Secrets Streamlit
+.streamlit/secrets.toml
