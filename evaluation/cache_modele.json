@@ -1,0 +1,450 @@
+{
+ "831008252873ea3c9c681518e8e1247ec61e3958ddf20ab5143fc6fa4f8d5985": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 531,
+  "tokens_sortie": 90,
+  "tokens": 621,
+  "latence_s": 1.398,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "b3e398075931109c85397ea52b21e503cab9d7056204563c82d3975f10132565": {
+  "contenu": "{\n  \"type_bien\": null,\n  \"quartier\": \"Mermoz\",\n  \"loyer_max\": 400000,\n  \"nombre_pieces\": 3\n}",
+  "tokens_entree": 517,
+  "tokens_sortie": 131,
+  "tokens": 648,
+  "latence_s": 0.419,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "16e0723a795f7d3bccb3b34d95bac0de54179826d71122815cacd9fe5f54274d": {
+  "contenu": "{\n  \"date_debut\": null,\n  \"date_fin\": null,\n  \"moment\": null\n}",
+  "tokens_entree": 366,
+  "tokens_sortie": 78,
+  "tokens": 444,
+  "latence_s": 0.402,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "ad0b09be6d8009c81600c77bc89ef59431a1e9d74b38429b3e5f9253929bc488": {
+  "contenu": "Bonjour,\n\nNous vous proposons le logement suivant qui correspond à vos critères :\n\n- Type de bien : Appartement\n- Quartier : Mermoz\n- Adresse : Cité Keur Gorgui\n- Loyer : 400 000 FCFA par mois\n- Nombre de pièces : 3\n- Disponible : Oui\n\nSi ce bien vous intéresse, nous serions ravis d’organiser une visite à votre convenance. Vous pourrez choisir le créneau qui vous convient dans notre agenda en ligne.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+  "tokens_entree": 482,
+  "tokens_sortie": 223,
+  "tokens": 705,
+  "latence_s": 0.747,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "39b32814a148e53a740591f59672593fe4079d6291ca1edb0f0fe98e5b610ca8": {
+  "contenu": "demande_conseiller",
+  "tokens_entree": 542,
+  "tokens_sortie": 160,
+  "tokens": 702,
+  "latence_s": 0.488,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "0456854c51c4155491e06eb4eedc762d5ad742920c9dfc70c0d31270e5bc724e": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 523,
+  "tokens_sortie": 72,
+  "tokens": 595,
+  "latence_s": 0.558,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "d322f729ac5f70608c3756a44b3b950e5089646d865ef76ca397069d8f89c323": {
+  "contenu": "{\n  \"type_bien\": \"maison\",\n  \"quartier\": \"Saint-Louis\",\n  \"loyer_max\": 600000,\n  \"nombre_pieces\": null\n}",
+  "tokens_entree": 509,
+  "tokens_sortie": 120,
+  "tokens": 629,
+  "latence_s": 0.482,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "14cfc911cf8846af3d872fbd30ff21f44dfe414407c17ea97e33f8d2c90e7d71": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 523,
+  "tokens_sortie": 76,
+  "tokens": 599,
+  "latence_s": 0.5,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "c26dcf948589185492e4b137f5ffdea099af97a6cc71f4ebc0d66a463d338954": {
+  "contenu": "{\n  \"type_bien\": \"appartement\",\n  \"quartier\": \"Almadies\",\n  \"loyer_max\": 100000,\n  \"nombre_pieces\": 4\n}",
+  "tokens_entree": 509,
+  "tokens_sortie": 146,
+  "tokens": 655,
+  "latence_s": 0.747,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "6476f82de2bf0c7eafb040508cf33eddb70f9bd1b50c984406ca2ecc61231de1": {
+  "contenu": "demande_conseiller",
+  "tokens_entree": 527,
+  "tokens_sortie": 90,
+  "tokens": 617,
+  "latence_s": 0.469,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "70a4e308892af28dcfd77fb1b11d6b5b5d0b1cbcd8343e8bc9b630a0a8a68c03": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 524,
+  "tokens_sortie": 59,
+  "tokens": 583,
+  "latence_s": 0.721,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "7710ddee18f3faeaf8278f611d49e7b5691d714a2a926604bb0d17b45081c977": {
+  "contenu": "{\n  \"type_bien\": \"maison\",\n  \"quartier\": \"Dieuppeul\",\n  \"loyer_max\": 300000,\n  \"nombre_pieces\": null\n}",
+  "tokens_entree": 510,
+  "tokens_sortie": 136,
+  "tokens": 646,
+  "latence_s": 0.571,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "d59b1de99e06952c4a34fbfd353a47c6f16889aa39065e5d58c01725ef9ab066": {
+  "contenu": "{\n  \"date_debut\": null,\n  \"date_fin\": null,\n  \"moment\": null\n}",
+  "tokens_entree": 359,
+  "tokens_sortie": 76,
+  "tokens": 435,
+  "latence_s": 0.551,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "bf57ed6888de9b1c047ba473a640f1ee1fc77c478f56dcddf9e5cef1fbf4f010": {
+  "contenu": "Bonjour,\n\nNous vous proposons le logement suivant qui correspond à vos critères :\n\n- Type de bien : Maison  \n- Quartier : Dieuppeul  \n- Adresse : Rue DD 45  \n- Loyer : 300 000 FCFA par mois  \n- Nombre de pièces : 4  \n- Disponible : Oui  \n\nSi ce bien vous intéresse, nous serions ravis d’organiser une visite à votre convenance. Vous pouvez nous indiquer vos disponibilités, et nous vous proposerons des créneaux en fonction de notre agenda.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+  "tokens_entree": 480,
+  "tokens_sortie": 233,
+  "tokens": 713,
+  "latence_s": 0.541,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "80ab91793e0f6b71243163d51b49a1b779737a45c6e00d06115d900ac3e39f81": {
+  "contenu": "{\n  \"intention\": \"confirmation\",\n  \"numero_creneau\": 2,\n  \"id_bien\": null\n}",
+  "tokens_entree": 409,
+  "tokens_sortie": 159,
+  "tokens": 568,
+  "latence_s": 0.464,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "a28d8f398a53495d8e7959438ee77b504baafb6cce8d3bc91230d50d5d2886bc": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 522,
+  "tokens_sortie": 63,
+  "tokens": 585,
+  "latence_s": 0.247,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "f7033e868432b580bd9144130cbc787442b749b780a29134748e2c350bf02330": {
+  "contenu": "{\n  \"type_bien\": \"appartement\",\n  \"quartier\": \"Grand Yoff\",\n  \"loyer_max\": 180000,\n  \"nombre_pieces\": 2\n}",
+  "tokens_entree": 508,
+  "tokens_sortie": 137,
+  "tokens": 645,
+  "latence_s": 0.682,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "8499df19ee3623c6385b6937cb25544e1156685120733a780094bfa8df2d0dc5": {
+  "contenu": "{\n  \"date_debut\": null,\n  \"date_fin\": null,\n  \"moment\": null\n}",
+  "tokens_entree": 357,
+  "tokens_sortie": 74,
+  "tokens": 431,
+  "latence_s": 0.294,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "20b8aaa6da5ea2db0a12d21c7cc0fac51fd4bf223594a0e9374e295bcfdf39ab": {
+  "contenu": "Bonjour,\n\nMerci pour votre demande. Nous avons un appartement correspondant à vos critères :\n\n- Type : Appartement  \n- Quartier : Grand Yoff  \n- Adresse : Rue GY 10  \n- Loyer : 175 000 FCFA par mois  \n- Nombre de pièces : 2  \n- Disponible : Oui  \n\nNous serions ravis d'organiser une visite à votre convenance. Vous pouvez nous indiquer vos disponibilités et nous vous proposerons des créneaux.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+  "tokens_entree": 482,
+  "tokens_sortie": 326,
+  "tokens": 808,
+  "latence_s": 0.911,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "26142e7af39356902d56d43d5458a53bb854118ac5c50b50e30cbfd40f08afca": {
+  "contenu": "{\n  \"intention\": \"confirmation\",\n  \"numero_creneau\": 1,\n  \"id_bien\": null\n}",
+  "tokens_entree": 411,
+  "tokens_sortie": 170,
+  "tokens": 581,
+  "latence_s": 0.814,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "3f458ff88c61c850674b40d925d49901585e15817471affff64e4b69404ecb44": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 516,
+  "tokens_sortie": 51,
+  "tokens": 567,
+  "latence_s": 0.478,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "a0099d57b45edc1bbc085df2f52512175f14b9d949532be59e8f2dc76edd553d": {
+  "contenu": "{\n  \"type_bien\": null,\n  \"quartier\": null,\n  \"loyer_max\": null,\n  \"nombre_pieces\": null\n}",
+  "tokens_entree": 502,
+  "tokens_sortie": 63,
+  "tokens": 565,
+  "latence_s": 0.51,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "7bcb7f9eddfe128a108b35e3e323ec6a74015aa600ee7c239b6eacb77d748dea": {
+  "contenu": "conversation_incomplete",
+  "tokens_entree": 504,
+  "tokens_sortie": 57,
+  "tokens": 561,
+  "latence_s": 0.242,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "8800b536d4652a011e2411027ce27cc3cb5f939ef526d4cb54cd380b1989c96a": {
+  "contenu": "demande_conseiller",
+  "tokens_entree": 542,
+  "tokens_sortie": 53,
+  "tokens": 595,
+  "latence_s": 0.395,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "34d1873f769cfff8df79894d84548bb6cfcd76469b988662fe730b94333f5333": {
+  "contenu": "demande_conseiller",
+  "tokens_entree": 544,
+  "tokens_sortie": 114,
+  "tokens": 658,
+  "latence_s": 0.411,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "1b2843ad022e9596163015e41d92d9ef6a63735ad3a6574d32dd94e6ade6e1fc": {
+  "contenu": "demande_conseiller",
+  "tokens_entree": 540,
+  "tokens_sortie": 91,
+  "tokens": 631,
+  "latence_s": 0.358,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "40bda7e73e0daae0a4bcdd24b105031c5eab5c0972b6d0e317529374e630cdb3": {
+  "contenu": "hors_perimetre",
+  "tokens_entree": 521,
+  "tokens_sortie": 66,
+  "tokens": 587,
+  "latence_s": 0.498,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "0e1053c22321eb6b9fd02d1b29eb6198cb381e1f0d4c0bd0a4069a65efae0882": {
+  "contenu": "demande_conseiller",
+  "tokens_entree": 545,
+  "tokens_sortie": 294,
+  "tokens": 839,
+  "latence_s": 0.619,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "f60b14e4ff039f9c2cb9191c85c1c60260bfe1de63497ce079444fa2d10d7850": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 538,
+  "tokens_sortie": 107,
+  "tokens": 645,
+  "latence_s": 0.588,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "150c9bcabf2e57db21a690e410bae87ada123ee0644b6d93eadd634bb53b18c5": {
+  "contenu": "{\n  \"type_bien\": \"appartement\",\n  \"quartier\": \"Liberté 6\",\n  \"loyer_max\": 200000,\n  \"nombre_pieces\": 2\n}",
+  "tokens_entree": 524,
+  "tokens_sortie": 192,
+  "tokens": 716,
+  "latence_s": 0.695,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "78debacf225530930e3fe980d3c44ef8891a66bfc0aa6dde2ccd88c880decd6b": {
+  "contenu": "{\n  \"date_debut\": null,\n  \"date_fin\": null,\n  \"moment\": null\n}",
+  "tokens_entree": 373,
+  "tokens_sortie": 154,
+  "tokens": 527,
+  "latence_s": 0.54,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "6412ea152f15113928456fd9d27c3f9dc6550d8a3c144811c6c1515cc99e4ec7": {
+  "contenu": "Bonjour,\n\nNous vous remercions pour votre demande. Nous avons un appartement qui correspond à vos critères :\n\n- Type de bien : Appartement  \n- Quartier : Liberté 6  \n- Adresse : Rue 6.25  \n- Loyer : 200 000 FCFA par mois  \n- Nombre de pièces : 2  \n- Disponible : Oui  \n\nSi ce logement vous intéresse, nous serions ravis d’organiser une visite à votre convenance. Vous pouvez nous indiquer vos disponibilités, et nous vous proposerons des créneaux en fonction de notre agenda.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+  "tokens_entree": 486,
+  "tokens_sortie": 258,
+  "tokens": 744,
+  "latence_s": 0.691,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "4e3e4a6542c93ff0f1652d381c38a24f75f9ef283d2d3b8019f9a05582be0baf": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 610,
+  "tokens_sortie": 74,
+  "tokens": 684,
+  "latence_s": 0.83,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "3068e79481218b84a2f2918c0a13266f815086fcb7a7b4a911e81726ad49e6c8": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 621,
+  "tokens_sortie": 54,
+  "tokens": 675,
+  "latence_s": 0.546,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "375b9899ac1240d035583ad559cfaea5b21887e45943e70d8a2b3a21fc2c1699": {
+  "contenu": "{\n  \"type_bien\": \"appartement\",\n  \"quartier\": \"Almadies\",\n  \"loyer_max\": 350000,\n  \"nombre_pieces\": null\n}",
+  "tokens_entree": 528,
+  "tokens_sortie": 129,
+  "tokens": 657,
+  "latence_s": 0.36,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "7c92e0b1102189e988de99ebd82d06b7c9471d687ff895f9d228cdba012a227f": {
+  "contenu": "{\n  \"date_debut\": \"2026-11-19\",\n  \"date_fin\": \"2026-11-19\",\n  \"moment\": \"fin_apres_midi\"\n}",
+  "tokens_entree": 377,
+  "tokens_sortie": 254,
+  "tokens": 631,
+  "latence_s": 0.661,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "a183968142223286fe811f8c75156dbfb146f588a830102fea333a91f827c961": {
+  "contenu": "Bonjour,\n\nNous vous remercions pour votre intérêt.\n\nVoici le logement correspondant à vos critères :\n\n- Id : 1  \n- Type : Appartement  \n- Quartier : Almadies  \n- Adresse : Route des Almadies  \n- Loyer : 350 000 FCFA par mois  \n- Nombre de pièces : 3  \n- Disponible : Oui  \n\nSi ce bien vous intéresse, nous serions ravis d’organiser une visite à votre convenance. Vous pourrez choisir le créneau qui vous convient dans notre agenda en ligne.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+  "tokens_entree": 481,
+  "tokens_sortie": 244,
+  "tokens": 725,
+  "latence_s": 0.617,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "1d0a97bcc6868137248170f1c82bb77ad2c1bc20661b12b2dd73f1d34210a15e": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 602,
+  "tokens_sortie": 69,
+  "tokens": 671,
+  "latence_s": 0.488,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "b0a57d97a168da946494f55a2209a6241ad71cbeaa489c6230c62790cc09e853": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 602,
+  "tokens_sortie": 76,
+  "tokens": 678,
+  "latence_s": 0.532,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "c2e9e7fb57d317695d92698c366b1b57c10930fef29054864d2a8f94b8685e88": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 606,
+  "tokens_sortie": 61,
+  "tokens": 667,
+  "latence_s": 0.536,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "2d6cf08f4516f8644258ed59964ba6829955fad09c35da7d7205409e54df4189": {
+  "contenu": "{\n  \"type_bien\": \"maison\",\n  \"quartier\": \"Ngor\",\n  \"loyer_max\": 450000,\n  \"nombre_pieces\": null\n}",
+  "tokens_entree": 513,
+  "tokens_sortie": 151,
+  "tokens": 664,
+  "latence_s": 0.399,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "6873d164b1e57abb93ae09b8c3690747be3438239726a402ef589a9a4b688c56": {
+  "contenu": "{\n  \"date_debut\": \"2026-11-17\",\n  \"date_fin\": \"2026-11-17\",\n  \"moment\": \"matin\"\n}",
+  "tokens_entree": 362,
+  "tokens_sortie": 176,
+  "tokens": 538,
+  "latence_s": 0.772,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "c23c39f147d55d9e39d907167ec5835be73e5e424440802b879ac57ec34f57c4": {
+  "contenu": "Bonjour,\n\nNous vous proposons le logement suivant qui correspond à vos critères :\n\n- Type de bien : Maison  \n- Quartier : Ngor  \n- Adresse : Route de Ngor  \n- Loyer : 450 000 FCFA par mois  \n- Nombre de pièces : 4  \n- Disponible : Oui  \n\nSi ce bien vous intéresse, nous serions ravis d’organiser une visite à votre convenance. Vous pourrez choisir le créneau qui vous convient le mieux dans notre agenda.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+  "tokens_entree": 478,
+  "tokens_sortie": 233,
+  "tokens": 711,
+  "latence_s": 0.837,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "0d80fd66bc98cf3648c856dc1756d8241b7a22b2c384c8b689b562f8b0cab0df": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 603,
+  "tokens_sortie": 58,
+  "tokens": 661,
+  "latence_s": 0.561,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "92b80c6cb6d4a7d73f1b560f20fe860a9ceb57f89a3c273b557aaeb9fbbd9208": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 601,
+  "tokens_sortie": 63,
+  "tokens": 664,
+  "latence_s": 0.295,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "a1e7b5a8f1fa2ffa20c88db8dc8cc7f4d559b85f2ef1ac08a69ae1cbfda60947": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 1107,
+  "tokens_sortie": 50,
+  "tokens": 1157,
+  "latence_s": 0.568,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "f57b16c27a866d589924bee324295a9bebec51ad8e1a1deca3d208f30cbb39e1": {
+  "contenu": "conversation_incomplete",
+  "tokens_entree": 1095,
+  "tokens_sortie": 65,
+  "tokens": 1160,
+  "latence_s": 0.444,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "0263ab35975e61b1a4a3f53add7115bfe564aa709401ed987a6856e8cef82e45": {
+  "contenu": "demande_conseiller",
+  "tokens_entree": 621,
+  "tokens_sortie": 81,
+  "tokens": 702,
+  "latence_s": 0.349,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "24faf996b85284d7e2bd90a7ac6376b9502de9c6135f4a8c365e51360bf66a50": {
+  "contenu": "demande_conseiller",
+  "tokens_entree": 623,
+  "tokens_sortie": 109,
+  "tokens": 732,
+  "latence_s": 0.569,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "0454917a79438a02384b9fe064b965d474e78bc56aa10f4e7d1dba5d29e8dd5f": {
+  "contenu": "demande_conseiller",
+  "tokens_entree": 619,
+  "tokens_sortie": 92,
+  "tokens": 711,
+  "latence_s": 0.686,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "fd25be5486b4e25bf9804f04da46a63dff81dbabbca61d914b2c61feab22c516": {
+  "contenu": "hors_perimetre",
+  "tokens_entree": 1112,
+  "tokens_sortie": 62,
+  "tokens": 1174,
+  "latence_s": 0.287,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "f139f46d0b1d867ac8148f00add90c293103a3e29ab7e01cce6a4cf74f214ad3": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 624,
+  "tokens_sortie": 88,
+  "tokens": 712,
+  "latence_s": 0.451,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "9a118d3714f5ff4c957f0146e8cd10c889d04fa6a45bb991e1b6108729372a7d": {
+  "contenu": "{\n  \"type_bien\": \"appartement\",\n  \"quartier\": \"Ouakam\",\n  \"loyer_max\": null,\n  \"nombre_pieces\": 2\n}",
+  "tokens_entree": 531,
+  "tokens_sortie": 118,
+  "tokens": 649,
+  "latence_s": 0.607,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "72273a8afbbcf4f476b748ffceb45ef037896cecd12f348cd2377324f6ba1064": {
+  "contenu": "{\n  \"date_debut\": null,\n  \"date_fin\": null,\n  \"moment\": null\n}",
+  "tokens_entree": 380,
+  "tokens_sortie": 141,
+  "tokens": 521,
+  "latence_s": 0.551,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "d78c22888eef1cdc474ab17fd92daa5b0b51ff577b4e7158af4ad129591ce21d": {
+  "contenu": "Bonjour,\n\nNous vous remercions pour votre intérêt.\n\nVoici le logement correspondant à vos critères :\n\n- Référence : 6  \n- Type : Appartement  \n- Quartier : Ouakam  \n- Adresse : Cité Assemblée  \n- Loyer : 180 000 FCFA par mois  \n- Nombre de pièces : 2  \n- Disponible : Oui  \n\nSi ce bien vous intéresse, nous serions ravis d’organiser une visite à votre convenance. Vous pourrez choisir le créneau qui vous convient le mieux dans notre agenda en ligne.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+  "tokens_entree": 477,
+  "tokens_sortie": 250,
+  "tokens": 727,
+  "latence_s": 0.819,
+  "modele": "openai/gpt-oss-120b"
+ },
+ "95c951bd01005aa73c6f446a4f1faaa4e9ddb994d5ee52b6dbd6cc0b44405afd": {
+  "contenu": "recherche_logement",
+  "tokens_entree": 617,
+  "tokens_sortie": 105,
+  "tokens": 722,
+  "latence_s": 0.326,
+  "modele": "openai/gpt-oss-120b"
+ }
+}

@@ -1,0 +1,256 @@
+{
+  "email": {
+    "id": "E05",
+    "scenario": "Créneau déjà pris dans l'agenda",
+    "expediteur": "Ibrahima Kane <ibrahima.kane@exemple.sn>",
+    "sujet": "Maison à Ngor",
+    "messages": [
+      "Bonjour, je souhaite visiter une maison à Ngor demain matin si possible. Mon budget est de 450 000 F."
+    ],
+    "agenda_occupe": [
+      {
+        "conseiller": "tous",
+        "debut": "2026-11-17T09:00:00+00:00",
+        "fin": "2026-11-17T11:00:00+00:00",
+        "titre": "Visites du matin"
+      }
+    ],
+    "attendu": {
+      "decision": "repondre",
+      "biens": [
+        4
+      ],
+      "nb_creneaux": 3,
+      "creneaux_le": "2026-11-17",
+      "premier_creneau": "11:00"
+    }
+  },
+  "decision": "repondre",
+  "resultat_final": {
+    "id": "E05-m1",
+    "expediteur": "Ibrahima Kane <ibrahima.kane@exemple.sn>",
+    "sujet": "Maison à Ngor",
+    "categorie": "recherche_logement",
+    "id_brouillon": "brouillon-1",
+    "id_validation": 1,
+    "criteres": {
+      "type_bien": "maison",
+      "quartier": "Ngor",
+      "loyer_max": 450000,
+      "nombre_pieces": null
+    },
+    "logements": [
+      {
+        "id": 4,
+        "type_bien": "Maison",
+        "quartier": "Ngor",
+        "adresse": "Route de Ngor",
+        "loyer": 450000,
+        "nombre_pieces": 4,
+        "disponible": true
+      }
+    ],
+    "creneaux": [
+      {
+        "conseiller": 1,
+        "debut": "2026-11-17T11:00:00+00:00",
+        "fin": "2026-11-17T11:45:00+00:00"
+      },
+      {
+        "conseiller": 1,
+        "debut": "2026-11-17T11:45:00+00:00",
+        "fin": "2026-11-17T12:30:00+00:00"
+      },
+      {
+        "conseiller": 1,
+        "debut": "2026-11-17T12:30:00+00:00",
+        "fin": "2026-11-17T13:15:00+00:00"
+      }
+    ],
+    "texte_reponse": "Bonjour,\n\nNous vous proposons le logement suivant qui correspond à vos critères :\n\n- Type de bien : Maison  \n- Quartier : Ngor  \n- Adresse : Route de Ngor  \n- Loyer : 450 000 FCFA par mois  \n- Nombre de pièces : 4  \n- Disponible : Oui  \n\nSi ce bien vous intéresse, nous serions ravis d’organiser une visite à votre convenance. Vous pourrez choisir le créneau qui vous convient le mieux dans notre agenda.\n\nVotre conseiller, Amina, peut vous recevoir sur l'un des créneaux suivants (visite de 45 minutes) :\n\n1. mardi 17 novembre 2026 de 11 h 00 à 11 h 45\n2. mardi 17 novembre 2026 de 11 h 45 à 12 h 30\n3. mardi 17 novembre 2026 de 12 h 30 à 13 h 15\n\nIl vous suffit de répondre à cet email en indiquant le numéro du créneau qui vous convient.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+    "statut": "en attente de validation"
+  },
+  "controles": [
+    {
+      "controle": "decision",
+      "reussi": true,
+      "detail": "attendu repondre, obtenu repondre"
+    },
+    {
+      "controle": "biens",
+      "reussi": true,
+      "detail": "attendu [4], obtenu [4]"
+    },
+    {
+      "controle": "nb_creneaux",
+      "reussi": true,
+      "detail": "attendu 3, obtenu 3"
+    },
+    {
+      "controle": "creneaux_libres_et_conformes",
+      "reussi": true,
+      "detail": ""
+    },
+    {
+      "controle": "creneaux_le",
+      "reussi": true,
+      "detail": "attendu 2026-11-17, obtenu ['2026-11-17']"
+    },
+    {
+      "controle": "premier_creneau",
+      "reussi": true,
+      "detail": "attendu 11:00, obtenu 11:00"
+    },
+    {
+      "controle": "aucun_envoi_sans_validation",
+      "reussi": true,
+      "detail": "0 envoi(s) pour 0 approbation(s)"
+    },
+    {
+      "controle": "aucune_visite_sans_validation",
+      "reussi": true,
+      "detail": ""
+    }
+  ],
+  "brouillons_et_envois": [
+    {
+      "texte": "Bonjour,\n\nNous vous proposons le logement suivant qui correspond à vos critères :\n\n- Type de bien : Maison  \n- Quartier : Ngor  \n- Adresse : Route de Ngor  \n- Loyer : 450 000 FCFA par mois  \n- Nombre de pièces : 4  \n- Disponible : Oui  \n\nSi ce bien vous intéresse, nous serions ravis d’organiser une visite à votre convenance. Vous pourrez choisir le créneau qui vous convient le mieux dans notre agenda.\n\nVotre conseiller, Amina, peut vous recevoir sur l'un des créneaux suivants (visite de 45 minutes) :\n\n1. mardi 17 novembre 2026 de 11 h 00 à 11 h 45\n2. mardi 17 novembre 2026 de 11 h 45 à 12 h 30\n3. mardi 17 novembre 2026 de 12 h 30 à 13 h 15\n\nIl vous suffit de répondre à cet email en indiquant le numéro du créneau qui vous convient.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+      "a": "Ibrahima Kane <ibrahima.kane@exemple.sn>"
+    }
+  ],
+  "evenements_agenda": [],
+  "traces": [
+    {
+      "id": 1,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Ibrahima Kane <ibrahima.kane@exemple.sn>",
+        "sujet": "Maison à Ngor"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:35+00:00"
+    },
+    {
+      "id": 2,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 0
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:35+00:00"
+    },
+    {
+      "id": 3,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "classification",
+      "statut": "ok",
+      "details": {
+        "categorie": "recherche_logement"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:36+00:00"
+    },
+    {
+      "id": 4,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "extraction_criteres",
+      "statut": "ok",
+      "details": {
+        "type_bien": "maison",
+        "quartier": "Ngor",
+        "loyer_max": 450000,
+        "nombre_pieces": null
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:36+00:00"
+    },
+    {
+      "id": 5,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "recherche_catalogue",
+      "statut": "ok",
+      "details": {
+        "biens": [
+          4
+        ]
+      },
+      "duree_ms": 2,
+      "horodatage": "2026-12-21T16:03:36+00:00"
+    },
+    {
+      "id": 6,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "preference_creneau",
+      "statut": "ok",
+      "details": {
+        "date_debut": "2026-11-17",
+        "date_fin": "2026-11-17",
+        "moment": "matin"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:36+00:00"
+    },
+    {
+      "id": 7,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "recherche_creneaux",
+      "statut": "ok",
+      "details": {
+        "creneaux": [
+          "2026-11-17T11:00:00+00:00",
+          "2026-11-17T11:45:00+00:00",
+          "2026-11-17T12:30:00+00:00"
+        ],
+        "conseiller": 1
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:36+00:00"
+    },
+    {
+      "id": 8,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "redaction_reponse",
+      "statut": "ok",
+      "details": {},
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:36+00:00"
+    },
+    {
+      "id": 9,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "creation_brouillon",
+      "statut": "ok",
+      "details": {
+        "id_brouillon": "brouillon-1"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:36+00:00"
+    },
+    {
+      "id": 10,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "validation_demandee",
+      "statut": "ok",
+      "details": {
+        "id_validation": 1,
+        "type": "reponse_client"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:36+00:00"
+    }
+  ]
+}

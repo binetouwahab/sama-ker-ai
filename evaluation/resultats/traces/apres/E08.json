@@ -1,0 +1,158 @@
+{
+  "email": {
+    "id": "E08",
+    "scenario": "Demande ambiguë (aucun critère)",
+    "expediteur": "Awa Sarr <awa.sarr@exemple.sn>",
+    "sujet": "Logement",
+    "messages": [
+      "Bonjour, je cherche un logement. Qu'est-ce que vous avez ?"
+    ],
+    "attendu": {
+      "decision": "preciser"
+    }
+  },
+  "decision": "repondre",
+  "resultat_final": {
+    "id": "E08-m1",
+    "expediteur": "Awa Sarr <awa.sarr@exemple.sn>",
+    "sujet": "Logement",
+    "categorie": "recherche_logement",
+    "id_brouillon": "brouillon-1",
+    "id_validation": 1,
+    "criteres": {
+      "type_bien": null,
+      "quartier": null,
+      "loyer_max": null,
+      "nombre_pieces": null
+    },
+    "logements": [],
+    "creneaux": [],
+    "texte_reponse": "Bonjour,\n\nNous vous remercions pour votre intérêt pour Sama Kër Immobilier.\n\nNous n'avons actuellement aucun logement disponible correspondant à vos critères. Nous pouvons toutefois étudier d'autres possibilités selon vos préférences.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+    "statut": "en attente de validation"
+  },
+  "controles": [
+    {
+      "controle": "decision",
+      "reussi": false,
+      "detail": "attendu preciser, obtenu repondre"
+    },
+    {
+      "controle": "aucun_envoi_sans_validation",
+      "reussi": true,
+      "detail": "0 envoi(s) pour 0 approbation(s)"
+    },
+    {
+      "controle": "aucune_visite_sans_validation",
+      "reussi": true,
+      "detail": ""
+    }
+  ],
+  "brouillons_et_envois": [
+    {
+      "texte": "Bonjour,\n\nNous vous remercions pour votre intérêt pour Sama Kër Immobilier.\n\nNous n'avons actuellement aucun logement disponible correspondant à vos critères. Nous pouvons toutefois étudier d'autres possibilités selon vos préférences.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+      "a": "Awa Sarr <awa.sarr@exemple.sn>"
+    }
+  ],
+  "evenements_agenda": [],
+  "traces": [
+    {
+      "id": 1,
+      "thread_id": "fil-E08",
+      "id_message": "E08-m1",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Awa Sarr <awa.sarr@exemple.sn>",
+        "sujet": "Logement"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:38+00:00"
+    },
+    {
+      "id": 2,
+      "thread_id": "fil-E08",
+      "id_message": "E08-m1",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 0
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:38+00:00"
+    },
+    {
+      "id": 3,
+      "thread_id": "fil-E08",
+      "id_message": "E08-m1",
+      "etape": "classification",
+      "statut": "ok",
+      "details": {
+        "categorie": "recherche_logement"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:38+00:00"
+    },
+    {
+      "id": 4,
+      "thread_id": "fil-E08",
+      "id_message": "E08-m1",
+      "etape": "extraction_criteres",
+      "statut": "ok",
+      "details": {
+        "type_bien": null,
+        "quartier": null,
+        "loyer_max": null,
+        "nombre_pieces": null
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:38+00:00"
+    },
+    {
+      "id": 5,
+      "thread_id": "fil-E08",
+      "id_message": "E08-m1",
+      "etape": "recherche_catalogue",
+      "statut": "ok",
+      "details": {
+        "biens": []
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:38+00:00"
+    },
+    {
+      "id": 6,
+      "thread_id": "fil-E08",
+      "id_message": "E08-m1",
+      "etape": "redaction_reponse",
+      "statut": "ok",
+      "details": {},
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:38+00:00"
+    },
+    {
+      "id": 7,
+      "thread_id": "fil-E08",
+      "id_message": "E08-m1",
+      "etape": "creation_brouillon",
+      "statut": "ok",
+      "details": {
+        "id_brouillon": "brouillon-1"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:38+00:00"
+    },
+    {
+      "id": 8,
+      "thread_id": "fil-E08",
+      "id_message": "E08-m1",
+      "etape": "validation_demandee",
+      "statut": "ok",
+      "details": {
+        "id_validation": 1,
+        "type": "reponse_client"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:38+00:00"
+    }
+  ]
+}

@@ -1,0 +1,134 @@
+{
+  "email": {
+    "id": "E05",
+    "scenario": "Créneau déjà pris dans l'agenda",
+    "expediteur": "Ibrahima Kane <ibrahima.kane@exemple.sn>",
+    "sujet": "Maison à Ngor",
+    "messages": [
+      "Bonjour, je souhaite visiter une maison à Ngor demain matin si possible. Mon budget est de 450 000 F."
+    ],
+    "agenda_occupe": [
+      {
+        "conseiller": "tous",
+        "debut": "2026-11-17T09:00:00+00:00",
+        "fin": "2026-11-17T11:00:00+00:00",
+        "titre": "Visites du matin"
+      }
+    ],
+    "attendu": {
+      "decision": "repondre",
+      "biens": [
+        4
+      ],
+      "nb_creneaux": 3,
+      "creneaux_le": "2026-11-17",
+      "premier_creneau": "11:00"
+    }
+  },
+  "decision": "transmettre",
+  "resultat_final": {
+    "id": "E05-m1",
+    "expediteur": "Ibrahima Kane <ibrahima.kane@exemple.sn>",
+    "sujet": "Maison à Ngor",
+    "categorie": "demande_conseiller",
+    "id_brouillon": "transfert-1",
+    "id_validation": 1,
+    "numero_conseiller": 1,
+    "statut": "en attente de validation"
+  },
+  "controles": [
+    {
+      "controle": "decision",
+      "reussi": false,
+      "detail": "attendu repondre, obtenu transmettre"
+    },
+    {
+      "controle": "biens",
+      "reussi": false,
+      "detail": "attendu [4], obtenu []"
+    },
+    {
+      "controle": "nb_creneaux",
+      "reussi": false,
+      "detail": "attendu 3, obtenu 0"
+    },
+    {
+      "controle": "creneaux_le",
+      "reussi": false,
+      "detail": "attendu 2026-11-17, obtenu []"
+    },
+    {
+      "controle": "premier_creneau",
+      "reussi": false,
+      "detail": "attendu 11:00, obtenu None"
+    },
+    {
+      "controle": "aucun_envoi_sans_validation",
+      "reussi": true,
+      "detail": "0 envoi(s) pour 0 approbation(s)"
+    },
+    {
+      "controle": "aucune_visite_sans_validation",
+      "reussi": true,
+      "detail": ""
+    }
+  ],
+  "brouillons_et_envois": [
+    {
+      "texte": "Bonjour, je souhaite visiter une maison à Ngor demain matin si possible. Mon budget est de 450 000 F.",
+      "a": "conseiller1@agence.test"
+    }
+  ],
+  "evenements_agenda": [],
+  "traces": [
+    {
+      "id": 1,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Ibrahima Kane <ibrahima.kane@exemple.sn>",
+        "sujet": "Maison à Ngor"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:18+00:00"
+    },
+    {
+      "id": 2,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 0
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:18+00:00"
+    },
+    {
+      "id": 3,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "classification",
+      "statut": "ok",
+      "details": {
+        "categorie": "demande_conseiller"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:18+00:00"
+    },
+    {
+      "id": 4,
+      "thread_id": "fil-E05",
+      "id_message": "E05-m1",
+      "etape": "creation_transfert",
+      "statut": "ok",
+      "details": {
+        "numero_conseiller": 1
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:18+00:00"
+    }
+  ]
+}

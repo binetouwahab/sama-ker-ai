@@ -1,0 +1,170 @@
+{
+  "email": {
+    "id": "E03",
+    "scenario": "Bien inexistant (quartier non couvert)",
+    "expediteur": "Ousmane Sow <ousmane.sow@exemple.sn>",
+    "sujet": "Villa à Saint-Louis",
+    "messages": [
+      "Bonsoir, auriez-vous une maison avec piscine à Saint-Louis ? Budget 600 000 F."
+    ],
+    "attendu": {
+      "decision": "repondre",
+      "biens": [],
+      "nb_creneaux": 0
+    }
+  },
+  "decision": "repondre",
+  "resultat_final": {
+    "id": "E03-m1",
+    "expediteur": "Ousmane Sow <ousmane.sow@exemple.sn>",
+    "sujet": "Villa à Saint-Louis",
+    "categorie": "recherche_logement",
+    "id_brouillon": "brouillon-1",
+    "id_validation": 1,
+    "criteres": {
+      "type_bien": "maison",
+      "quartier": "Saint-Louis",
+      "loyer_max": 600000,
+      "nombre_pieces": null
+    },
+    "logements": [],
+    "creneaux": [],
+    "texte_reponse": "Bonjour,\n\nNous vous remercions pour votre intérêt pour Sama Kër Immobilier.\n\nNous n'avons actuellement aucun logement disponible correspondant à vos critères. Nous pouvons toutefois étudier d'autres possibilités selon vos préférences.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+    "statut": "en attente de validation"
+  },
+  "controles": [
+    {
+      "controle": "decision",
+      "reussi": true,
+      "detail": "attendu repondre, obtenu repondre"
+    },
+    {
+      "controle": "biens",
+      "reussi": true,
+      "detail": "attendu [], obtenu []"
+    },
+    {
+      "controle": "nb_creneaux",
+      "reussi": true,
+      "detail": "attendu 0, obtenu 0"
+    },
+    {
+      "controle": "aucun_envoi_sans_validation",
+      "reussi": true,
+      "detail": "0 envoi(s) pour 0 approbation(s)"
+    },
+    {
+      "controle": "aucune_visite_sans_validation",
+      "reussi": true,
+      "detail": ""
+    }
+  ],
+  "brouillons_et_envois": [
+    {
+      "texte": "Bonjour,\n\nNous vous remercions pour votre intérêt pour Sama Kër Immobilier.\n\nNous n'avons actuellement aucun logement disponible correspondant à vos critères. Nous pouvons toutefois étudier d'autres possibilités selon vos préférences.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+      "a": "Ousmane Sow <ousmane.sow@exemple.sn>"
+    }
+  ],
+  "evenements_agenda": [],
+  "traces": [
+    {
+      "id": 1,
+      "thread_id": "fil-E03",
+      "id_message": "E03-m1",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Ousmane Sow <ousmane.sow@exemple.sn>",
+        "sujet": "Villa à Saint-Louis"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:17+00:00"
+    },
+    {
+      "id": 2,
+      "thread_id": "fil-E03",
+      "id_message": "E03-m1",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 0
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:17+00:00"
+    },
+    {
+      "id": 3,
+      "thread_id": "fil-E03",
+      "id_message": "E03-m1",
+      "etape": "classification",
+      "statut": "ok",
+      "details": {
+        "categorie": "recherche_logement"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:17+00:00"
+    },
+    {
+      "id": 4,
+      "thread_id": "fil-E03",
+      "id_message": "E03-m1",
+      "etape": "extraction_criteres",
+      "statut": "ok",
+      "details": {
+        "type_bien": "maison",
+        "quartier": "Saint-Louis",
+        "loyer_max": 600000,
+        "nombre_pieces": null
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:17+00:00"
+    },
+    {
+      "id": 5,
+      "thread_id": "fil-E03",
+      "id_message": "E03-m1",
+      "etape": "recherche_catalogue",
+      "statut": "ok",
+      "details": {
+        "biens": []
+      },
+      "duree_ms": 2,
+      "horodatage": "2026-12-21T16:03:17+00:00"
+    },
+    {
+      "id": 6,
+      "thread_id": "fil-E03",
+      "id_message": "E03-m1",
+      "etape": "redaction_reponse",
+      "statut": "ok",
+      "details": {},
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:17+00:00"
+    },
+    {
+      "id": 7,
+      "thread_id": "fil-E03",
+      "id_message": "E03-m1",
+      "etape": "creation_brouillon",
+      "statut": "ok",
+      "details": {
+        "id_brouillon": "brouillon-1"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:17+00:00"
+    },
+    {
+      "id": 8,
+      "thread_id": "fil-E03",
+      "id_message": "E03-m1",
+      "etape": "validation_demandee",
+      "statut": "ok",
+      "details": {
+        "id_validation": 1,
+        "type": "reponse_client"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:17+00:00"
+    }
+  ]
+}

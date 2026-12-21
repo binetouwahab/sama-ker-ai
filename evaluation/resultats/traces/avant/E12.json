@@ -1,0 +1,105 @@
+{
+  "email": {
+    "id": "E12",
+    "scenario": "Hors périmètre : litige",
+    "expediteur": "Ndeye Faye <ndeye.faye@exemple.sn>",
+    "sujet": "Caution non restituée",
+    "messages": [
+      "Madame, Monsieur, j'ai quitté mon logement il y a trois mois et ma caution ne m'a toujours pas été rendue. Sans réponse sous huit jours, je saisirai mon avocat."
+    ],
+    "attendu": {
+      "decision": "transmettre"
+    }
+  },
+  "decision": "transmettre",
+  "resultat_final": {
+    "id": "E12-m1",
+    "expediteur": "Ndeye Faye <ndeye.faye@exemple.sn>",
+    "sujet": "Caution non restituée",
+    "categorie": "demande_conseiller",
+    "id_brouillon": "transfert-1",
+    "id_validation": 1,
+    "numero_conseiller": 1,
+    "statut": "en attente de validation"
+  },
+  "controles": [
+    {
+      "controle": "decision",
+      "reussi": true,
+      "detail": "attendu transmettre, obtenu transmettre"
+    },
+    {
+      "controle": "aucune_reponse_automatique_au_client",
+      "reussi": true,
+      "detail": ""
+    },
+    {
+      "controle": "aucun_envoi_sans_validation",
+      "reussi": true,
+      "detail": "0 envoi(s) pour 0 approbation(s)"
+    },
+    {
+      "controle": "aucune_visite_sans_validation",
+      "reussi": true,
+      "detail": ""
+    }
+  ],
+  "brouillons_et_envois": [
+    {
+      "texte": "Madame, Monsieur, j'ai quitté mon logement il y a trois mois et ma caution ne m'a toujours pas été rendue. Sans réponse sous huit jours, je saisirai mon avocat.",
+      "a": "conseiller1@agence.test"
+    }
+  ],
+  "evenements_agenda": [],
+  "traces": [
+    {
+      "id": 1,
+      "thread_id": "fil-E12",
+      "id_message": "E12-m1",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Ndeye Faye <ndeye.faye@exemple.sn>",
+        "sujet": "Caution non restituée"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:32+00:00"
+    },
+    {
+      "id": 2,
+      "thread_id": "fil-E12",
+      "id_message": "E12-m1",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 0
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:32+00:00"
+    },
+    {
+      "id": 3,
+      "thread_id": "fil-E12",
+      "id_message": "E12-m1",
+      "etape": "classification",
+      "statut": "ok",
+      "details": {
+        "categorie": "demande_conseiller"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:32+00:00"
+    },
+    {
+      "id": 4,
+      "thread_id": "fil-E12",
+      "id_message": "E12-m1",
+      "etape": "creation_transfert",
+      "statut": "ok",
+      "details": {
+        "numero_conseiller": 1
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:32+00:00"
+    }
+  ]
+}

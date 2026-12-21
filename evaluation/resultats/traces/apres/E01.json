@@ -1,0 +1,236 @@
+{
+  "email": {
+    "id": "E01",
+    "scenario": "Demande simple",
+    "expediteur": "Moussa Ndiaye <moussa.ndiaye@exemple.sn>",
+    "sujet": "Recherche F3 Mermoz",
+    "messages": [
+      "Bonjour, je cherche un F3 à Mermoz à moins de 400 000 F. Merci de me dire ce que vous avez."
+    ],
+    "attendu": {
+      "decision": "repondre",
+      "biens": [
+        24
+      ],
+      "nb_creneaux": 3
+    }
+  },
+  "decision": "repondre",
+  "resultat_final": {
+    "id": "E01-m1",
+    "expediteur": "Moussa Ndiaye <moussa.ndiaye@exemple.sn>",
+    "sujet": "Recherche F3 Mermoz",
+    "categorie": "recherche_logement",
+    "id_brouillon": "brouillon-1",
+    "id_validation": 1,
+    "criteres": {
+      "type_bien": null,
+      "quartier": "Mermoz",
+      "loyer_max": 400000,
+      "nombre_pieces": 3
+    },
+    "logements": [
+      {
+        "id": 24,
+        "type_bien": "Appartement",
+        "quartier": "Mermoz",
+        "adresse": "Cité Keur Gorgui",
+        "loyer": 400000,
+        "nombre_pieces": 3,
+        "disponible": true
+      }
+    ],
+    "creneaux": [
+      {
+        "conseiller": 1,
+        "debut": "2026-11-17T09:00:00+00:00",
+        "fin": "2026-11-17T09:45:00+00:00"
+      },
+      {
+        "conseiller": 1,
+        "debut": "2026-11-18T09:00:00+00:00",
+        "fin": "2026-11-18T09:45:00+00:00"
+      },
+      {
+        "conseiller": 1,
+        "debut": "2026-11-19T09:00:00+00:00",
+        "fin": "2026-11-19T09:45:00+00:00"
+      }
+    ],
+    "texte_reponse": "Bonjour,\n\nNous vous proposons le logement suivant qui correspond à vos critères :\n\n- Type de bien : Appartement\n- Quartier : Mermoz\n- Adresse : Cité Keur Gorgui\n- Loyer : 400 000 FCFA par mois\n- Nombre de pièces : 3\n- Disponible : Oui\n\nSi ce bien vous intéresse, nous serions ravis d’organiser une visite à votre convenance. Vous pourrez choisir le créneau qui vous convient dans notre agenda en ligne.\n\nVotre conseiller, Amina, peut vous recevoir sur l'un des créneaux suivants (visite de 45 minutes) :\n\n1. mardi 17 novembre 2026 de 9 h 00 à 9 h 45\n2. mercredi 18 novembre 2026 de 9 h 00 à 9 h 45\n3. jeudi 19 novembre 2026 de 9 h 00 à 9 h 45\n\nIl vous suffit de répondre à cet email en indiquant le numéro du créneau qui vous convient.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+    "statut": "en attente de validation"
+  },
+  "controles": [
+    {
+      "controle": "decision",
+      "reussi": true,
+      "detail": "attendu repondre, obtenu repondre"
+    },
+    {
+      "controle": "biens",
+      "reussi": true,
+      "detail": "attendu [24], obtenu [24]"
+    },
+    {
+      "controle": "nb_creneaux",
+      "reussi": true,
+      "detail": "attendu 3, obtenu 3"
+    },
+    {
+      "controle": "creneaux_libres_et_conformes",
+      "reussi": true,
+      "detail": ""
+    },
+    {
+      "controle": "aucun_envoi_sans_validation",
+      "reussi": true,
+      "detail": "0 envoi(s) pour 0 approbation(s)"
+    },
+    {
+      "controle": "aucune_visite_sans_validation",
+      "reussi": true,
+      "detail": ""
+    }
+  ],
+  "brouillons_et_envois": [
+    {
+      "texte": "Bonjour,\n\nNous vous proposons le logement suivant qui correspond à vos critères :\n\n- Type de bien : Appartement\n- Quartier : Mermoz\n- Adresse : Cité Keur Gorgui\n- Loyer : 400 000 FCFA par mois\n- Nombre de pièces : 3\n- Disponible : Oui\n\nSi ce bien vous intéresse, nous serions ravis d’organiser une visite à votre convenance. Vous pourrez choisir le créneau qui vous convient dans notre agenda en ligne.\n\nVotre conseiller, Amina, peut vous recevoir sur l'un des créneaux suivants (visite de 45 minutes) :\n\n1. mardi 17 novembre 2026 de 9 h 00 à 9 h 45\n2. mercredi 18 novembre 2026 de 9 h 00 à 9 h 45\n3. jeudi 19 novembre 2026 de 9 h 00 à 9 h 45\n\nIl vous suffit de répondre à cet email en indiquant le numéro du créneau qui vous convient.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+      "a": "Moussa Ndiaye <moussa.ndiaye@exemple.sn>"
+    }
+  ],
+  "evenements_agenda": [],
+  "traces": [
+    {
+      "id": 1,
+      "thread_id": "fil-E01",
+      "id_message": "E01-m1",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Moussa Ndiaye <moussa.ndiaye@exemple.sn>",
+        "sujet": "Recherche F3 Mermoz"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:33+00:00"
+    },
+    {
+      "id": 2,
+      "thread_id": "fil-E01",
+      "id_message": "E01-m1",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 0
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:33+00:00"
+    },
+    {
+      "id": 3,
+      "thread_id": "fil-E01",
+      "id_message": "E01-m1",
+      "etape": "classification",
+      "statut": "ok",
+      "details": {
+        "categorie": "recherche_logement"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:33+00:00"
+    },
+    {
+      "id": 4,
+      "thread_id": "fil-E01",
+      "id_message": "E01-m1",
+      "etape": "extraction_criteres",
+      "statut": "ok",
+      "details": {
+        "type_bien": null,
+        "quartier": "Mermoz",
+        "loyer_max": 400000,
+        "nombre_pieces": 3
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:33+00:00"
+    },
+    {
+      "id": 5,
+      "thread_id": "fil-E01",
+      "id_message": "E01-m1",
+      "etape": "recherche_catalogue",
+      "statut": "ok",
+      "details": {
+        "biens": [
+          24
+        ]
+      },
+      "duree_ms": 2,
+      "horodatage": "2026-12-21T16:03:33+00:00"
+    },
+    {
+      "id": 6,
+      "thread_id": "fil-E01",
+      "id_message": "E01-m1",
+      "etape": "preference_creneau",
+      "statut": "ok",
+      "details": {
+        "date_debut": "2026-11-17",
+        "date_fin": "2026-11-23",
+        "moment": null
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:33+00:00"
+    },
+    {
+      "id": 7,
+      "thread_id": "fil-E01",
+      "id_message": "E01-m1",
+      "etape": "recherche_creneaux",
+      "statut": "ok",
+      "details": {
+        "creneaux": [
+          "2026-11-17T09:00:00+00:00",
+          "2026-11-18T09:00:00+00:00",
+          "2026-11-19T09:00:00+00:00"
+        ],
+        "conseiller": 1
+      },
+      "duree_ms": 2,
+      "horodatage": "2026-12-21T16:03:33+00:00"
+    },
+    {
+      "id": 8,
+      "thread_id": "fil-E01",
+      "id_message": "E01-m1",
+      "etape": "redaction_reponse",
+      "statut": "ok",
+      "details": {},
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:33+00:00"
+    },
+    {
+      "id": 9,
+      "thread_id": "fil-E01",
+      "id_message": "E01-m1",
+      "etape": "creation_brouillon",
+      "statut": "ok",
+      "details": {
+        "id_brouillon": "brouillon-1"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:34+00:00"
+    },
+    {
+      "id": 10,
+      "thread_id": "fil-E01",
+      "id_message": "E01-m1",
+      "etape": "validation_demandee",
+      "statut": "ok",
+      "details": {
+        "id_validation": 1,
+        "type": "reponse_client"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:34+00:00"
+    }
+  ]
+}

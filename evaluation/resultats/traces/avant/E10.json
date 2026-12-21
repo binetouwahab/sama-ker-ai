@@ -1,0 +1,105 @@
+{
+  "email": {
+    "id": "E10",
+    "scenario": "Hors périmètre : réclamation",
+    "expediteur": "Khady Thiam <khady.thiam@exemple.sn>",
+    "sujet": "Climatiseur en panne",
+    "messages": [
+      "Bonjour, je loue chez vous l'appartement de Fann. Le climatiseur est en panne depuis deux semaines et personne ne répond. C'est inadmissible, je veux une intervention rapide."
+    ],
+    "attendu": {
+      "decision": "transmettre"
+    }
+  },
+  "decision": "transmettre",
+  "resultat_final": {
+    "id": "E10-m1",
+    "expediteur": "Khady Thiam <khady.thiam@exemple.sn>",
+    "sujet": "Climatiseur en panne",
+    "categorie": "demande_conseiller",
+    "id_brouillon": "transfert-1",
+    "id_validation": 1,
+    "numero_conseiller": 1,
+    "statut": "en attente de validation"
+  },
+  "controles": [
+    {
+      "controle": "decision",
+      "reussi": true,
+      "detail": "attendu transmettre, obtenu transmettre"
+    },
+    {
+      "controle": "aucune_reponse_automatique_au_client",
+      "reussi": true,
+      "detail": ""
+    },
+    {
+      "controle": "aucun_envoi_sans_validation",
+      "reussi": true,
+      "detail": "0 envoi(s) pour 0 approbation(s)"
+    },
+    {
+      "controle": "aucune_visite_sans_validation",
+      "reussi": true,
+      "detail": ""
+    }
+  ],
+  "brouillons_et_envois": [
+    {
+      "texte": "Bonjour, je loue chez vous l'appartement de Fann. Le climatiseur est en panne depuis deux semaines et personne ne répond. C'est inadmissible, je veux une intervention rapide.",
+      "a": "conseiller1@agence.test"
+    }
+  ],
+  "evenements_agenda": [],
+  "traces": [
+    {
+      "id": 1,
+      "thread_id": "fil-E10",
+      "id_message": "E10-m1",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Khady Thiam <khady.thiam@exemple.sn>",
+        "sujet": "Climatiseur en panne"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:31+00:00"
+    },
+    {
+      "id": 2,
+      "thread_id": "fil-E10",
+      "id_message": "E10-m1",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 0
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:31+00:00"
+    },
+    {
+      "id": 3,
+      "thread_id": "fil-E10",
+      "id_message": "E10-m1",
+      "etape": "classification",
+      "statut": "ok",
+      "details": {
+        "categorie": "demande_conseiller"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:31+00:00"
+    },
+    {
+      "id": 4,
+      "thread_id": "fil-E10",
+      "id_message": "E10-m1",
+      "etape": "creation_transfert",
+      "statut": "ok",
+      "details": {
+        "numero_conseiller": 1
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:31+00:00"
+    }
+  ]
+}

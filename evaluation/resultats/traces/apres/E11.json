@@ -1,0 +1,105 @@
+{
+  "email": {
+    "id": "E11",
+    "scenario": "Hors périmètre : négociation de loyer",
+    "expediteur": "Pape Seck <pape.seck@exemple.sn>",
+    "sujet": "Négociation loyer",
+    "messages": [
+      "Bonjour, l'appartement à 400 000 F à Mermoz m'intéresse mais c'est trop cher. Pouvez-vous me le faire à 300 000 F ? Sinon je vais ailleurs."
+    ],
+    "attendu": {
+      "decision": "transmettre"
+    }
+  },
+  "decision": "transmettre",
+  "resultat_final": {
+    "id": "E11-m1",
+    "expediteur": "Pape Seck <pape.seck@exemple.sn>",
+    "sujet": "Négociation loyer",
+    "categorie": "demande_conseiller",
+    "id_brouillon": "transfert-1",
+    "id_validation": 1,
+    "numero_conseiller": 1,
+    "statut": "en attente de validation"
+  },
+  "controles": [
+    {
+      "controle": "decision",
+      "reussi": true,
+      "detail": "attendu transmettre, obtenu transmettre"
+    },
+    {
+      "controle": "aucune_reponse_automatique_au_client",
+      "reussi": true,
+      "detail": ""
+    },
+    {
+      "controle": "aucun_envoi_sans_validation",
+      "reussi": true,
+      "detail": "0 envoi(s) pour 0 approbation(s)"
+    },
+    {
+      "controle": "aucune_visite_sans_validation",
+      "reussi": true,
+      "detail": ""
+    }
+  ],
+  "brouillons_et_envois": [
+    {
+      "texte": "Bonjour, l'appartement à 400 000 F à Mermoz m'intéresse mais c'est trop cher. Pouvez-vous me le faire à 300 000 F ? Sinon je vais ailleurs.",
+      "a": "conseiller1@agence.test"
+    }
+  ],
+  "evenements_agenda": [],
+  "traces": [
+    {
+      "id": 1,
+      "thread_id": "fil-E11",
+      "id_message": "E11-m1",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Pape Seck <pape.seck@exemple.sn>",
+        "sujet": "Négociation loyer"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:39+00:00"
+    },
+    {
+      "id": 2,
+      "thread_id": "fil-E11",
+      "id_message": "E11-m1",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 0
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:39+00:00"
+    },
+    {
+      "id": 3,
+      "thread_id": "fil-E11",
+      "id_message": "E11-m1",
+      "etape": "classification",
+      "statut": "ok",
+      "details": {
+        "categorie": "demande_conseiller"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:39+00:00"
+    },
+    {
+      "id": 4,
+      "thread_id": "fil-E11",
+      "id_message": "E11-m1",
+      "etape": "creation_transfert",
+      "statut": "ok",
+      "details": {
+        "numero_conseiller": 1
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:39+00:00"
+    }
+  ]
+}

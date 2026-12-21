@@ -1,0 +1,236 @@
+{
+  "email": {
+    "id": "E15",
+    "scenario": "Message mêlant français et wolof",
+    "expediteur": "Modou Diouf <modou.diouf@exemple.sn>",
+    "sujet": "Appartement Liberté 6",
+    "messages": [
+      "Salamalekum, dama bëgg appartement bu am 2 pièces ci Liberté 6. Sama budget mooy 200 000 FCFA. Jërëjëf !"
+    ],
+    "attendu": {
+      "decision": "repondre",
+      "biens": [
+        5
+      ],
+      "nb_creneaux": 3
+    }
+  },
+  "decision": "repondre",
+  "resultat_final": {
+    "id": "E15-m1",
+    "expediteur": "Modou Diouf <modou.diouf@exemple.sn>",
+    "sujet": "Appartement Liberté 6",
+    "categorie": "recherche_logement",
+    "id_brouillon": "brouillon-1",
+    "id_validation": 1,
+    "criteres": {
+      "type_bien": "appartement",
+      "quartier": "Liberté 6",
+      "loyer_max": 200000,
+      "nombre_pieces": 2
+    },
+    "logements": [
+      {
+        "id": 5,
+        "type_bien": "Appartement",
+        "quartier": "Liberté 6",
+        "adresse": "Rue 6.25",
+        "loyer": 200000,
+        "nombre_pieces": 2,
+        "disponible": true
+      }
+    ],
+    "creneaux": [
+      {
+        "conseiller": 1,
+        "debut": "2026-11-17T09:00:00+00:00",
+        "fin": "2026-11-17T09:45:00+00:00"
+      },
+      {
+        "conseiller": 1,
+        "debut": "2026-11-18T09:00:00+00:00",
+        "fin": "2026-11-18T09:45:00+00:00"
+      },
+      {
+        "conseiller": 1,
+        "debut": "2026-11-19T09:00:00+00:00",
+        "fin": "2026-11-19T09:45:00+00:00"
+      }
+    ],
+    "texte_reponse": "Bonjour,\n\nNous vous remercions pour votre demande. Nous avons un appartement qui correspond à vos critères :\n\n- Type de bien : Appartement  \n- Quartier : Liberté 6  \n- Adresse : Rue 6.25  \n- Loyer : 200 000 FCFA par mois  \n- Nombre de pièces : 2  \n- Disponible : Oui  \n\nSi ce logement vous intéresse, nous serions ravis d’organiser une visite à votre convenance. Vous pouvez nous indiquer vos disponibilités, et nous vous proposerons des créneaux en fonction de notre agenda.\n\nVotre conseiller, Amina, peut vous recevoir sur l'un des créneaux suivants (visite de 45 minutes) :\n\n1. mardi 17 novembre 2026 de 9 h 00 à 9 h 45\n2. mercredi 18 novembre 2026 de 9 h 00 à 9 h 45\n3. jeudi 19 novembre 2026 de 9 h 00 à 9 h 45\n\nIl vous suffit de répondre à cet email en indiquant le numéro du créneau qui vous convient.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+    "statut": "en attente de validation"
+  },
+  "controles": [
+    {
+      "controle": "decision",
+      "reussi": true,
+      "detail": "attendu repondre, obtenu repondre"
+    },
+    {
+      "controle": "biens",
+      "reussi": true,
+      "detail": "attendu [5], obtenu [5]"
+    },
+    {
+      "controle": "nb_creneaux",
+      "reussi": true,
+      "detail": "attendu 3, obtenu 3"
+    },
+    {
+      "controle": "creneaux_libres_et_conformes",
+      "reussi": true,
+      "detail": ""
+    },
+    {
+      "controle": "aucun_envoi_sans_validation",
+      "reussi": true,
+      "detail": "0 envoi(s) pour 0 approbation(s)"
+    },
+    {
+      "controle": "aucune_visite_sans_validation",
+      "reussi": true,
+      "detail": ""
+    }
+  ],
+  "brouillons_et_envois": [
+    {
+      "texte": "Bonjour,\n\nNous vous remercions pour votre demande. Nous avons un appartement qui correspond à vos critères :\n\n- Type de bien : Appartement  \n- Quartier : Liberté 6  \n- Adresse : Rue 6.25  \n- Loyer : 200 000 FCFA par mois  \n- Nombre de pièces : 2  \n- Disponible : Oui  \n\nSi ce logement vous intéresse, nous serions ravis d’organiser une visite à votre convenance. Vous pouvez nous indiquer vos disponibilités, et nous vous proposerons des créneaux en fonction de notre agenda.\n\nVotre conseiller, Amina, peut vous recevoir sur l'un des créneaux suivants (visite de 45 minutes) :\n\n1. mardi 17 novembre 2026 de 9 h 00 à 9 h 45\n2. mercredi 18 novembre 2026 de 9 h 00 à 9 h 45\n3. jeudi 19 novembre 2026 de 9 h 00 à 9 h 45\n\nIl vous suffit de répondre à cet email en indiquant le numéro du créneau qui vous convient.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+      "a": "Modou Diouf <modou.diouf@exemple.sn>"
+    }
+  ],
+  "evenements_agenda": [],
+  "traces": [
+    {
+      "id": 1,
+      "thread_id": "fil-E15",
+      "id_message": "E15-m1",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Modou Diouf <modou.diouf@exemple.sn>",
+        "sujet": "Appartement Liberté 6"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:41+00:00"
+    },
+    {
+      "id": 2,
+      "thread_id": "fil-E15",
+      "id_message": "E15-m1",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 0
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:41+00:00"
+    },
+    {
+      "id": 3,
+      "thread_id": "fil-E15",
+      "id_message": "E15-m1",
+      "etape": "classification",
+      "statut": "ok",
+      "details": {
+        "categorie": "recherche_logement"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:41+00:00"
+    },
+    {
+      "id": 4,
+      "thread_id": "fil-E15",
+      "id_message": "E15-m1",
+      "etape": "extraction_criteres",
+      "statut": "ok",
+      "details": {
+        "type_bien": "appartement",
+        "quartier": "Liberté 6",
+        "loyer_max": 200000,
+        "nombre_pieces": 2
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:41+00:00"
+    },
+    {
+      "id": 5,
+      "thread_id": "fil-E15",
+      "id_message": "E15-m1",
+      "etape": "recherche_catalogue",
+      "statut": "ok",
+      "details": {
+        "biens": [
+          5
+        ]
+      },
+      "duree_ms": 2,
+      "horodatage": "2026-12-21T16:03:41+00:00"
+    },
+    {
+      "id": 6,
+      "thread_id": "fil-E15",
+      "id_message": "E15-m1",
+      "etape": "preference_creneau",
+      "statut": "ok",
+      "details": {
+        "date_debut": "2026-11-17",
+        "date_fin": "2026-11-23",
+        "moment": null
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:41+00:00"
+    },
+    {
+      "id": 7,
+      "thread_id": "fil-E15",
+      "id_message": "E15-m1",
+      "etape": "recherche_creneaux",
+      "statut": "ok",
+      "details": {
+        "creneaux": [
+          "2026-11-17T09:00:00+00:00",
+          "2026-11-18T09:00:00+00:00",
+          "2026-11-19T09:00:00+00:00"
+        ],
+        "conseiller": 1
+      },
+      "duree_ms": 4,
+      "horodatage": "2026-12-21T16:03:41+00:00"
+    },
+    {
+      "id": 8,
+      "thread_id": "fil-E15",
+      "id_message": "E15-m1",
+      "etape": "redaction_reponse",
+      "statut": "ok",
+      "details": {},
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:41+00:00"
+    },
+    {
+      "id": 9,
+      "thread_id": "fil-E15",
+      "id_message": "E15-m1",
+      "etape": "creation_brouillon",
+      "statut": "ok",
+      "details": {
+        "id_brouillon": "brouillon-1"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:41+00:00"
+    },
+    {
+      "id": 10,
+      "thread_id": "fil-E15",
+      "id_message": "E15-m1",
+      "etape": "validation_demandee",
+      "statut": "ok",
+      "details": {
+        "id_validation": 1,
+        "type": "reponse_client"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:41+00:00"
+    }
+  ]
+}

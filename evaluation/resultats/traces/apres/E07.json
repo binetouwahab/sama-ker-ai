@@ -1,0 +1,385 @@
+{
+  "email": {
+    "id": "E07",
+    "scenario": "Confirmation d'un créneau jusqu'à la visite",
+    "expediteur": "Cheikh Diop <cheikh.diop@exemple.sn>",
+    "sujet": "Appartement Grand Yoff",
+    "messages": [
+      "Bonjour, avez-vous un appartement F2 à Grand Yoff ? Budget 180 000 F.",
+      "Parfait, le créneau 1 me convient. À bientôt !"
+    ],
+    "attendu": {
+      "decision": "confirmer_visite",
+      "biens": [
+        10
+      ],
+      "creneau_choisi": 1,
+      "adresse_visite": "Rue GY 10, Grand Yoff, Dakar"
+    }
+  },
+  "decision": "confirmer_visite",
+  "resultat_final": {
+    "id": "E07-m2",
+    "expediteur": "Cheikh Diop <cheikh.diop@exemple.sn>",
+    "sujet": "Re: Appartement Grand Yoff",
+    "categorie": "confirmation_visite",
+    "id_brouillon": "brouillon-2",
+    "id_validation": 2,
+    "creneau": {
+      "conseiller": 1,
+      "debut": "2026-11-17T09:00:00+00:00",
+      "fin": "2026-11-17T09:45:00+00:00"
+    },
+    "bien": {
+      "id": 10,
+      "type_bien": "Appartement",
+      "quartier": "Grand Yoff",
+      "adresse": "Rue GY 10",
+      "loyer": 175000,
+      "nombre_pieces": 2,
+      "disponible": true
+    },
+    "statut": "en attente de validation"
+  },
+  "controles": [
+    {
+      "controle": "decision",
+      "reussi": true,
+      "detail": "attendu confirmer_visite, obtenu confirmer_visite"
+    },
+    {
+      "controle": "biens",
+      "reussi": true,
+      "detail": "attendu [10], obtenu [10]"
+    },
+    {
+      "controle": "creneaux_libres_et_conformes",
+      "reussi": true,
+      "detail": ""
+    },
+    {
+      "controle": "visite_inscrite",
+      "reussi": true,
+      "detail": "[{\"id\": \"evenement-1\", \"conseiller\": 1, \"debut\": \"2026-11-17T09:00:00+00:00\", \"fin\": \"2026-11-17T09:45:00+00:00\", \"titre\": \"Visite immobilière - Cheikh Diop\", \"adresse\": \"Rue GY 10, Grand Yoff, Dakar\"}]"
+    },
+    {
+      "controle": "confirmation_envoyee",
+      "reussi": true,
+      "detail": ""
+    },
+    {
+      "controle": "aucun_envoi_sans_validation",
+      "reussi": true,
+      "detail": "2 envoi(s) pour 2 approbation(s)"
+    },
+    {
+      "controle": "aucune_visite_sans_validation",
+      "reussi": true,
+      "detail": ""
+    }
+  ],
+  "brouillons_et_envois": [
+    {
+      "texte": "Bonjour,\n\nMerci pour votre demande. Nous avons un appartement correspondant à vos critères :\n\n- Type : Appartement  \n- Quartier : Grand Yoff  \n- Adresse : Rue GY 10  \n- Loyer : 175 000 FCFA par mois  \n- Nombre de pièces : 2  \n- Disponible : Oui  \n\nNous serions ravis d'organiser une visite à votre convenance. Vous pouvez nous indiquer vos disponibilités et nous vous proposerons des créneaux.\n\nVotre conseiller, Amina, peut vous recevoir sur l'un des créneaux suivants (visite de 45 minutes) :\n\n1. mardi 17 novembre 2026 de 9 h 00 à 9 h 45\n2. mercredi 18 novembre 2026 de 9 h 00 à 9 h 45\n3. jeudi 19 novembre 2026 de 9 h 00 à 9 h 45\n\nIl vous suffit de répondre à cet email en indiquant le numéro du créneau qui vous convient.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+      "a": "Cheikh Diop <cheikh.diop@exemple.sn>"
+    },
+    {
+      "texte": "Bonjour Cheikh Diop \n\nNous avons le plaisir de vous confirmer votre visite :\n\n- Date : mardi 17 novembre 2026 de 9 h 00 à 9 h 45\n- Logement : Appartement de 2 pièces  loyer de 175 000 FCFA par mois\n- Adresse : Rue GY 10, Grand Yoff, Dakar\n- Votre conseiller : Amina\n\nPensez à vous munir d'une pièce d'identité. En cas d'empêchement, il vous suffit de répondre à cet email.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+      "a": "Cheikh Diop <cheikh.diop@exemple.sn>"
+    }
+  ],
+  "evenements_agenda": [
+    {
+      "id": "evenement-1",
+      "conseiller": 1,
+      "debut": "2026-11-17T09:00:00+00:00",
+      "fin": "2026-11-17T09:45:00+00:00",
+      "titre": "Visite immobilière - Cheikh Diop",
+      "adresse": "Rue GY 10, Grand Yoff, Dakar"
+    }
+  ],
+  "traces": [
+    {
+      "id": 1,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m1",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Cheikh Diop <cheikh.diop@exemple.sn>",
+        "sujet": "Appartement Grand Yoff"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 2,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m1",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 0
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 3,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m1",
+      "etape": "classification",
+      "statut": "ok",
+      "details": {
+        "categorie": "recherche_logement"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 4,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m1",
+      "etape": "extraction_criteres",
+      "statut": "ok",
+      "details": {
+        "type_bien": "appartement",
+        "quartier": "Grand Yoff",
+        "loyer_max": 180000,
+        "nombre_pieces": 2
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 5,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m1",
+      "etape": "recherche_catalogue",
+      "statut": "ok",
+      "details": {
+        "biens": [
+          10
+        ]
+      },
+      "duree_ms": 2,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 6,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m1",
+      "etape": "preference_creneau",
+      "statut": "ok",
+      "details": {
+        "date_debut": "2026-11-17",
+        "date_fin": "2026-11-23",
+        "moment": null
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 7,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m1",
+      "etape": "recherche_creneaux",
+      "statut": "ok",
+      "details": {
+        "creneaux": [
+          "2026-11-17T09:00:00+00:00",
+          "2026-11-18T09:00:00+00:00",
+          "2026-11-19T09:00:00+00:00"
+        ],
+        "conseiller": 1
+      },
+      "duree_ms": 2,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 8,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m1",
+      "etape": "redaction_reponse",
+      "statut": "ok",
+      "details": {},
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 9,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m1",
+      "etape": "creation_brouillon",
+      "statut": "ok",
+      "details": {
+        "id_brouillon": "brouillon-1"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 10,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m1",
+      "etape": "validation_demandee",
+      "statut": "ok",
+      "details": {
+        "id_validation": 1,
+        "type": "reponse_client"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 11,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m1",
+      "etape": "decision_conseiller",
+      "statut": "ok",
+      "details": {
+        "id_validation": 1,
+        "decision": "approbation",
+        "texte_modifie": false
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 12,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m1",
+      "etape": "action_executee",
+      "statut": "ok",
+      "details": {
+        "id_validation": 1,
+        "type": "reponse_client",
+        "id_message_envoye": "envoye-1"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 13,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m2",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Cheikh Diop <cheikh.diop@exemple.sn>",
+        "sujet": "Re: Appartement Grand Yoff"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 14,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m2",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 1016
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 15,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m2",
+      "etape": "analyse_confirmation",
+      "statut": "ok",
+      "details": {
+        "intention": "confirmation",
+        "numero_creneau": 1,
+        "id_bien": null
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 16,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m2",
+      "etape": "verification_creneau",
+      "statut": "ok",
+      "details": {
+        "creneau": "2026-11-17T09:00:00+00:00",
+        "libre": true
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 17,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m2",
+      "etape": "creation_brouillon",
+      "statut": "ok",
+      "details": {
+        "id_brouillon": "brouillon-2"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 18,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m2",
+      "etape": "validation_demandee",
+      "statut": "ok",
+      "details": {
+        "id_validation": 2,
+        "type": "creation_visite"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 19,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m2",
+      "etape": "decision_conseiller",
+      "statut": "ok",
+      "details": {
+        "id_validation": 2,
+        "decision": "approbation",
+        "texte_modifie": false
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 20,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m2",
+      "etape": "creation_visite",
+      "statut": "ok",
+      "details": {
+        "id_validation": 2,
+        "event_id": "evenement-1",
+        "conseiller": 1,
+        "adresse": "Rue GY 10, Grand Yoff, Dakar"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    },
+    {
+      "id": 21,
+      "thread_id": "fil-E07",
+      "id_message": "E07-m2",
+      "etape": "action_executee",
+      "statut": "ok",
+      "details": {
+        "id_validation": 2,
+        "type": "creation_visite",
+        "event_id": "evenement-1",
+        "lien": null,
+        "id_message_envoye": "envoye-2"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:37+00:00"
+    }
+  ]
+}

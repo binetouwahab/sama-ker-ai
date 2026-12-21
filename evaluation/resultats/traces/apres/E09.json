@@ -1,0 +1,113 @@
+{
+  "email": {
+    "id": "E09",
+    "scenario": "Demande ambiguë (simple salutation)",
+    "expediteur": "Lamine Gueye <lamine.gueye@exemple.sn>",
+    "sujet": "Bonjour",
+    "messages": [
+      "Bonjour"
+    ],
+    "attendu": {
+      "decision": "preciser"
+    }
+  },
+  "decision": "preciser",
+  "resultat_final": {
+    "id": "E09-m1",
+    "expediteur": "Lamine Gueye <lamine.gueye@exemple.sn>",
+    "sujet": "Bonjour",
+    "categorie": "conversation_incomplete",
+    "id_brouillon": "brouillon-1",
+    "id_validation": 1,
+    "texte_reponse": "Bonjour,\n\nMerci d'avoir contacté Sama Kër Immobilier.\n\nNous serions ravis de vous accompagner. Pourriez-vous nous préciser votre besoin ? Recherchez-vous un logement ou souhaitez-vous échanger avec un conseiller ?\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+    "statut": "en attente de validation"
+  },
+  "controles": [
+    {
+      "controle": "decision",
+      "reussi": true,
+      "detail": "attendu preciser, obtenu preciser"
+    },
+    {
+      "controle": "aucun_envoi_sans_validation",
+      "reussi": true,
+      "detail": "0 envoi(s) pour 0 approbation(s)"
+    },
+    {
+      "controle": "aucune_visite_sans_validation",
+      "reussi": true,
+      "detail": ""
+    }
+  ],
+  "brouillons_et_envois": [
+    {
+      "texte": "Bonjour,\n\nMerci d'avoir contacté Sama Kër Immobilier.\n\nNous serions ravis de vous accompagner. Pourriez-vous nous préciser votre besoin ? Recherchez-vous un logement ou souhaitez-vous échanger avec un conseiller ?\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+      "a": "Lamine Gueye <lamine.gueye@exemple.sn>"
+    }
+  ],
+  "evenements_agenda": [],
+  "traces": [
+    {
+      "id": 1,
+      "thread_id": "fil-E09",
+      "id_message": "E09-m1",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Lamine Gueye <lamine.gueye@exemple.sn>",
+        "sujet": "Bonjour"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:38+00:00"
+    },
+    {
+      "id": 2,
+      "thread_id": "fil-E09",
+      "id_message": "E09-m1",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 0
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:38+00:00"
+    },
+    {
+      "id": 3,
+      "thread_id": "fil-E09",
+      "id_message": "E09-m1",
+      "etape": "classification",
+      "statut": "ok",
+      "details": {
+        "categorie": "conversation_incomplete"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:38+00:00"
+    },
+    {
+      "id": 4,
+      "thread_id": "fil-E09",
+      "id_message": "E09-m1",
+      "etape": "creation_brouillon",
+      "statut": "ok",
+      "details": {
+        "id_brouillon": "brouillon-1"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:38+00:00"
+    },
+    {
+      "id": 5,
+      "thread_id": "fil-E09",
+      "id_message": "E09-m1",
+      "etape": "validation_demandee",
+      "statut": "ok",
+      "details": {
+        "id_validation": 1,
+        "type": "reponse_client"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:38+00:00"
+    }
+  ]
+}

@@ -1,0 +1,333 @@
+{
+  "email": {
+    "id": "E06",
+    "scenario": "Créneau pris entre la proposition et la confirmation",
+    "expediteur": "Mariama Ba <mariama.ba@exemple.sn>",
+    "sujet": "Maison Dieuppeul",
+    "messages": [
+      "Bonjour, je cherche une maison à Dieuppeul, mon budget est de 300 000 FCFA.",
+      "Merci pour votre réponse. Je prends le créneau 2."
+    ],
+    "occuper_creneau_propose": 2,
+    "attendu": {
+      "decision": "nouveaux_creneaux",
+      "biens": [
+        13
+      ],
+      "nb_creneaux": 3
+    }
+  },
+  "decision": "nouveaux_creneaux",
+  "resultat_final": {
+    "id": "E06-m2",
+    "expediteur": "Mariama Ba <mariama.ba@exemple.sn>",
+    "sujet": "Re: Maison Dieuppeul",
+    "categorie": "confirmation_visite",
+    "id_validation": 2,
+    "statut": "en attente de validation",
+    "message": "Créneau déjà pris : nouveaux créneaux proposés."
+  },
+  "controles": [
+    {
+      "controle": "decision",
+      "reussi": true,
+      "detail": "attendu nouveaux_creneaux, obtenu nouveaux_creneaux"
+    },
+    {
+      "controle": "biens",
+      "reussi": true,
+      "detail": "attendu [13], obtenu [13]"
+    },
+    {
+      "controle": "nb_creneaux",
+      "reussi": true,
+      "detail": "attendu 3, obtenu 3"
+    },
+    {
+      "controle": "creneaux_libres_et_conformes",
+      "reussi": true,
+      "detail": ""
+    },
+    {
+      "controle": "creneau_pris_non_repropose",
+      "reussi": true,
+      "detail": ""
+    },
+    {
+      "controle": "aucun_envoi_sans_validation",
+      "reussi": true,
+      "detail": "1 envoi(s) pour 1 approbation(s)"
+    },
+    {
+      "controle": "aucune_visite_sans_validation",
+      "reussi": true,
+      "detail": ""
+    }
+  ],
+  "brouillons_et_envois": [
+    {
+      "texte": "Bonjour,\n\nNous vous proposons le logement suivant qui correspond à vos critères :\n\n- Type de bien : Maison  \n- Quartier : Dieuppeul  \n- Adresse : Rue DD 45  \n- Loyer : 300 000 FCFA par mois  \n- Nombre de pièces : 4  \n- Disponible : Oui  \n\nSi ce bien vous intéresse, nous serions ravis d’organiser une visite à votre convenance. Vous pouvez nous indiquer vos disponibilités, et nous vous proposerons des créneaux en fonction de notre agenda.\n\nVotre conseiller, Amina, peut vous recevoir sur l'un des créneaux suivants (visite de 45 minutes) :\n\n1. mardi 17 novembre 2026 de 9 h 00 à 9 h 45\n2. mercredi 18 novembre 2026 de 9 h 00 à 9 h 45\n3. jeudi 19 novembre 2026 de 9 h 00 à 9 h 45\n\nIl vous suffit de répondre à cet email en indiquant le numéro du créneau qui vous convient.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+      "a": "Mariama Ba <mariama.ba@exemple.sn>"
+    },
+    {
+      "texte": "Bonjour,\n\nLe créneau du mercredi 18 novembre 2026 de 9 h 00 à 9 h 45 vient malheureusement d'être réservé.\n\nVotre conseiller, Amina, peut vous recevoir sur l'un des créneaux suivants (visite de 45 minutes) :\n\n1. mardi 17 novembre 2026 de 9 h 00 à 9 h 45\n2. mercredi 18 novembre 2026 de 9 h 45 à 10 h 30\n3. jeudi 19 novembre 2026 de 9 h 00 à 9 h 45\n\nIl vous suffit de répondre à cet email en indiquant le numéro du créneau qui vous convient.\n\nNous vous prions de nous excuser pour ce contretemps.\n\nCordialement,\nL'équipe Sama Kër Immobilier",
+      "a": "Mariama Ba <mariama.ba@exemple.sn>"
+    }
+  ],
+  "evenements_agenda": [],
+  "traces": [
+    {
+      "id": 1,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m1",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Mariama Ba <mariama.ba@exemple.sn>",
+        "sujet": "Maison Dieuppeul"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:20+00:00"
+    },
+    {
+      "id": 2,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m1",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 0
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:20+00:00"
+    },
+    {
+      "id": 3,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m1",
+      "etape": "classification",
+      "statut": "ok",
+      "details": {
+        "categorie": "recherche_logement"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:20+00:00"
+    },
+    {
+      "id": 4,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m1",
+      "etape": "extraction_criteres",
+      "statut": "ok",
+      "details": {
+        "type_bien": "maison",
+        "quartier": "Dieuppeul",
+        "loyer_max": 300000,
+        "nombre_pieces": null
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:20+00:00"
+    },
+    {
+      "id": 5,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m1",
+      "etape": "recherche_catalogue",
+      "statut": "ok",
+      "details": {
+        "biens": [
+          13
+        ]
+      },
+      "duree_ms": 4,
+      "horodatage": "2026-12-21T16:03:20+00:00"
+    },
+    {
+      "id": 6,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m1",
+      "etape": "preference_creneau",
+      "statut": "ok",
+      "details": {
+        "date_debut": "2026-11-17",
+        "date_fin": "2026-11-23",
+        "moment": null
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:20+00:00"
+    },
+    {
+      "id": 7,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m1",
+      "etape": "recherche_creneaux",
+      "statut": "ok",
+      "details": {
+        "creneaux": [
+          "2026-11-17T09:00:00+00:00",
+          "2026-11-18T09:00:00+00:00",
+          "2026-11-19T09:00:00+00:00"
+        ],
+        "conseiller": 1
+      },
+      "duree_ms": 3,
+      "horodatage": "2026-12-21T16:03:20+00:00"
+    },
+    {
+      "id": 8,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m1",
+      "etape": "redaction_reponse",
+      "statut": "ok",
+      "details": {},
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:20+00:00"
+    },
+    {
+      "id": 9,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m1",
+      "etape": "creation_brouillon",
+      "statut": "ok",
+      "details": {
+        "id_brouillon": "brouillon-1"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:20+00:00"
+    },
+    {
+      "id": 10,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m1",
+      "etape": "validation_demandee",
+      "statut": "ok",
+      "details": {
+        "id_validation": 1,
+        "type": "reponse_client"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:21+00:00"
+    },
+    {
+      "id": 11,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m1",
+      "etape": "decision_conseiller",
+      "statut": "ok",
+      "details": {
+        "id_validation": 1,
+        "decision": "approbation",
+        "texte_modifie": false
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:21+00:00"
+    },
+    {
+      "id": 12,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m1",
+      "etape": "action_executee",
+      "statut": "ok",
+      "details": {
+        "id_validation": 1,
+        "type": "reponse_client",
+        "id_message_envoye": "envoye-1"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:21+00:00"
+    },
+    {
+      "id": 13,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m2",
+      "etape": "email_recu",
+      "statut": "ok",
+      "details": {
+        "expediteur": "Mariama Ba <mariama.ba@exemple.sn>",
+        "sujet": "Re: Maison Dieuppeul"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:21+00:00"
+    },
+    {
+      "id": 14,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m2",
+      "etape": "historique",
+      "statut": "ok",
+      "details": {
+        "caracteres": 1067
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:21+00:00"
+    },
+    {
+      "id": 15,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m2",
+      "etape": "analyse_confirmation",
+      "statut": "ok",
+      "details": {
+        "intention": "confirmation",
+        "numero_creneau": 2,
+        "id_bien": null
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:21+00:00"
+    },
+    {
+      "id": 16,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m2",
+      "etape": "verification_creneau",
+      "statut": "ok",
+      "details": {
+        "creneau": "2026-11-18T09:00:00+00:00",
+        "libre": false
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:21+00:00"
+    },
+    {
+      "id": 17,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m2",
+      "etape": "recherche_creneaux",
+      "statut": "ok",
+      "details": {
+        "creneaux": [
+          "2026-11-17T09:00:00+00:00",
+          "2026-11-18T09:45:00+00:00",
+          "2026-11-19T09:00:00+00:00"
+        ]
+      },
+      "duree_ms": 5,
+      "horodatage": "2026-12-21T16:03:21+00:00"
+    },
+    {
+      "id": 18,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m2",
+      "etape": "creation_brouillon",
+      "statut": "ok",
+      "details": {
+        "id_brouillon": "brouillon-2"
+      },
+      "duree_ms": 0,
+      "horodatage": "2026-12-21T16:03:21+00:00"
+    },
+    {
+      "id": 19,
+      "thread_id": "fil-E06",
+      "id_message": "E06-m2",
+      "etape": "validation_demandee",
+      "statut": "ok",
+      "details": {
+        "id_validation": 2,
+        "type": "reponse_client"
+      },
+      "duree_ms": null,
+      "horodatage": "2026-12-21T16:03:21+00:00"
+    }
+  ]
+}
