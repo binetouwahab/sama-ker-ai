@@ -74,3 +74,30 @@ def test_erreur_recherche_biens(monkeypatch, tmp_path):
 
 
 
+
+
+def test_extraire_biens_trouves_par_les_outils_du_catalogue():
+    import json
+    from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
+    from agent.graph import extraire_biens_trouves
+
+    bien = {"id": 24, "type_bien": "Appartement", "quartier": "Mermoz",
+            "adresse": "Cité Keur Gorgui", "loyer": 400000,
+            "nombre_pieces": 3, "disponible": True}
+
+    messages = [
+        HumanMessage(content="Ancienne question"),
+        ToolMessage(content=json.dumps([{**bien, "id": 1}]),
+                    name="rechercher_biens", tool_call_id="a"),
+        HumanMessage(content="Un F3 à Mermoz ?"),
+        ToolMessage(content=[{"type": "text", "text": json.dumps([bien])}],
+                    name="rechercher_biens", tool_call_id="b"),
+        ToolMessage(content=json.dumps(bien), name="detail_bien",
+                    tool_call_id="c"),
+        ToolMessage(content="[]", name="rechercher_creneaux_visite",
+                    tool_call_id="d"),
+        AIMessage(content="Voici le logement."),
+    ]
+
+    # Seuls les biens de la dernière question, sans doublon.
+    assert extraire_biens_trouves(messages) == [bien]

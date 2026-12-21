@@ -173,6 +173,26 @@ Une interface moderne pour les conseillers ([interface/app.py](interface/app.py)
 | 🏘️ Catalogue | Les 30 biens en cartes ou en tableau, avec filtres |
 | 🤖 Assistant IA | Discussion avec l'agent LangGraph via MCP, avec validation des actions sensibles |
 
+### 8. Site public
+
+Un site pour les personnes qui cherchent un logement ([interface/site.py](interface/site.py)), séparé de l'espace des conseillers :
+
+| Page | Contenu |
+|---|---|
+| Accueil | Accroche, recherche rapide (quartier, type, budget, pièces), chiffres tirés du catalogue, sélection de logements, fonctionnement de l'agent |
+| Logements | Catalogue complet avec filtres (quartiers, budget, type, pièces, disponibilité) et tri |
+| Fiche logement | Galerie, prix, description, caractéristiques, localisation (Google Maps), conditions de location, vrais créneaux libres des conseillers, demande de visite |
+| Assistant IA | Conversation avec l'agent : bulles, suggestions, indicateur d'attente, cartes des logements renvoyés par les outils du catalogue |
+
+Choix de conception :
+
+- **Palette** : bleu nuit `#142B45`, émeraude `#159B83` (texte et boutons en `#0F7A67` pour un contraste AA de 5,2:1), blanc cassé `#F8F9F6`, sable `#EDE6DA`, anthracite `#25313D`, doré `#D5AE70` réservé aux accents.
+- **Typographie** : Fraunces pour les titres, Plus Jakarta Sans pour le texte.
+- **Responsive** : grilles CSS qui passent à une colonne sur mobile, panneau de visite placé sous la galerie sur téléphone.
+- **Accessibilité** : contrastes vérifiés, textes alternatifs, animations désactivées si `prefers-reduced-motion`.
+- **Honnêteté des données** : le catalogue ne contient pas de photos, les visuels sont des **illustrations générées** et sont étiquetés comme tels. Pour afficher une vraie photo, déposez `<id>.jpg` (ou png, webp) dans [interface/assets/biens/](interface/assets/biens/). La superficie et les équipements, absents du catalogue, sont signalés comme « non renseignés ». Le site n'affiche aucun avis client.
+- **Demande de visite** : un email pré-rempli vers l'adresse `AGENCE_EMAIL` du fichier `.env`. Sans cette adresse, le bouton reste désactivé avec une explication. Les créneaux affichés viennent de Google Calendar (si `token.json` existe).
+
 ## Sécurité et validation humaine
 
 La sécurité constitue un élément important de la conception du projet.
@@ -230,11 +250,17 @@ sama-ker-ai/
 │   ├── database.py             # Catalogue, suivi, conversations, validations, traces
 │   └── initialiser_catalogue.py
 │
-├── interface/                  # Interface Streamlit
-│   ├── app.py
+├── interface/                  # Interfaces Streamlit
+│   ├── app.py                  # Espace des conseillers
 │   ├── style.py
 │   ├── commun.py
-│   └── vues/
+│   ├── vues/
+│   ├── site.py                 # Site public
+│   ├── site_ui.py              # Design system du site (CSS, cartes, composants)
+│   ├── site_donnees.py         # Catalogue, informations agence, créneaux
+│   ├── illustrations.py        # Illustrations SVG des logements
+│   ├── site_vues/              # Accueil, logements, fiche, assistant
+│   └── assets/                 # Logo, photos éventuelles des biens
 │
 ├── evaluation/                 # Jeu de 15 emails, script d'évaluation, résultats
 │   ├── jeu_de_test.json
@@ -374,7 +400,15 @@ L'interface s'ouvre sur `http://localhost:8501`. Le parcours de démonstration :
 
 La page **Assistant IA** nécessite que le serveur MCP soit lancé (étape 9).
 
-### 12. Lancer les tests
+### 12. Lancer le site public
+
+```powershell
+streamlit run interface/site.py
+```
+
+Le catalogue, les filtres et les fiches fonctionnent sans autre service. L'assistant demande le serveur MCP (étape 9) et une clé Groq. Renseignez `AGENCE_EMAIL` dans `.env` pour activer la demande de visite.
+
+### 13. Lancer les tests
 
 ```powershell
 python -m pytest -v
@@ -429,6 +463,7 @@ Le projet est développé progressivement en six exercices.
 - [x] Exercice 5 : Mise en place du pipeline complet.
 - [x] Exercice 6 : Évaluation et fiabilisation de l'agent.
 - [x] Création d'une interface utilisateur moderne avec Streamlit.
+- [x] Site public responsive (accueil, catalogue, fiche logement, assistant).
 
 ## Contexte du projet
 

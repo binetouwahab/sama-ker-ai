@@ -1,4 +1,5 @@
 
+import json
 from pathlib import Path
 
 from langgraph.types import Command
@@ -14,7 +15,7 @@ from agent.outils_calendar import (
     rechercher_rendez_vous_visite
 )
 
-from langchain_core.messages import SystemMessage, HumanMessage
+from langchain_core.messages import SystemMessage, HumanMessage, ToolMessage
 from langchain.mcp import MCPAdapter
 
 from langgraph.graph import START, END, MessagesState, StateGraph
@@ -205,7 +206,64 @@ def construire_agent(memoire, outils):
     return graphe.compile(checkpointer=memoire)
 
 
-# 5. EXÉCUTION ASYNCHRONE DE L'AGENT
+# 5. BIENS RETOURNÉS PAR LES OUTILS DU CATALOGUE
+
+OUTILS_CATALOGUE = {"rechercher_biens", "detail_bien"}
+
+
+def _lire_resultat_outil(contenu):
+    """Convertir le contenu d'un ToolMessage en données Python."""
+
+    if isinstance(contenu, list):
+        contenu = "".join(
+            bloc.get("text", "") if isinstance(bloc, dict) else str(bloc)
+            for bloc in contenu
+        )
+
+    if not isinstance(contenu, str):
+        return contenu
+
+    try:
+        return json.loads(contenu)
+    except ValueError:
+        return None
+
+
+def extraire_biens_trouves(messages):
+    """
+    Biens renvoyés par rechercher_biens et detail_bien pendant
+    la dernière question. Ce sont les vraies données du catalogue :
+    l'interface peut les afficher sans dépendre du texte du modèle.
+    """
+
+    biens = {}
+
+    for message in reversed(messages):
+        if isinstance(message, HumanMessage):
+            break
+
+        if not isinstance(message, ToolMessage):
+            continue
+
+        if message.name not in OUTILS_CATALOGUE:
+            continue
+
+        donnees = _lire_resultat_outil(message.content)
+
+        if isinstance(donnees, dict) and "result" in donnees:
+            donnees = donnees["result"]
+
+        if isinstance(donnees, dict):
+            donnees = [donnees]
+
+        for bien in donnees or []:
+            if isinstance(bien, dict) and "id" in bien and "loyer" in bien:
+                biens.setdefault(bien["id"], bien)
+
+    return list(biens.values())
+
+
+# 6. EXÉCUTION ASYNCHRONE DE L'AGENT
 
 async def executer_agent(
     thread_id: str,
@@ -298,7 +356,8 @@ async def executer_agent(
 
                 return {
                     "statut": "termine",
-                    "reponse": resultat["messages"][-1].content
+                    "reponse": resultat["messages"][-1].content,
+                    "biens": extraire_biens_trouves(resultat["messages"])
                 }
 
     except GraphRecursionError:
