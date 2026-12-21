@@ -10,6 +10,14 @@ ENV_PATH = BASE_DIR / ".env"
 
 load_dotenv(ENV_PATH)
 
+MODELE_PAR_DEFAUT = "openai/gpt-oss-120b"
+
+
+def nom_modele():
+    """Modèle Groq utilisé, modifiable avec la variable GROQ_MODELE."""
+
+    return os.getenv("GROQ_MODELE") or MODELE_PAR_DEFAUT
+
 
 def obtenir_modele():
     cle_api = os.getenv("GROQ_API_KEY")
@@ -20,7 +28,7 @@ def obtenir_modele():
         )
 
     modele = ChatGroq(
-        model="openai/gpt-oss-120b",
+        model=nom_modele(),
         temperature=0,
         timeout=30,
         max_retries=1
