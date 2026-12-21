@@ -68,7 +68,7 @@ def _detail(conversation):
 
     if visite:
         html(
-            '<div class="sk-carte" style="border-left:4px solid #0E7C66">'
+            '<div class="sk-carte" style="border-left:4px solid #0F7A67">'
             "<b>📅 Visite confirmée</b><br>"
             f'{e(formater_creneau(visite["debut"], visite.get("fin")))}<br>'
             f'<span class="sk-sous">📍 {e(visite.get("adresse"))} · avec '

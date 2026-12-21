@@ -11,7 +11,7 @@ from html import escape
 import streamlit as st
 
 
-PRIMAIRE = "#0E7C66"
+PRIMAIRE = "#0F7A67"
 SERIE = "#257de0"
 
 CSS = """
@@ -19,17 +19,17 @@ CSS = """
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --sk-primaire: #0E7C66;
-  --sk-primaire-fonce: #0A5C4C;
+  --sk-primaire: #0F7A67;
+  --sk-primaire-fonce: #0B5E50;
   --sk-primaire-clair: #E6F4F0;
-  --sk-sable: #E9A23B;
-  --sk-sable-clair: #FDF4E6;
-  --sk-encre: #0F172A;
-  --sk-texte-2: #475569;
+  --sk-sable: #D5AE70;
+  --sk-sable-clair: #F6F0E6;
+  --sk-encre: #142B45;
+  --sk-texte-2: #4A5866;
   --sk-texte-3: #94A3B8;
-  --sk-bord: #E2E8F0;
+  --sk-bord: #E4E1D9;
   --sk-surface: #FFFFFF;
-  --sk-fond: #F5F7FA;
+  --sk-fond: #F8F9F6;
   --sk-ombre: 0 1px 2px rgba(15, 23, 42, .04), 0 4px 16px rgba(15, 23, 42, .06);
   --sk-rayon: 16px;
 }
@@ -44,10 +44,10 @@ h1, h2, h3 { letter-spacing: -0.02em; color: var(--sk-encre); }
 
 /* --- Barre latérale --------------------------------------------------- */
 section[data-testid="stSidebar"] {
-  background: linear-gradient(180deg, #0B3D33 0%, #0A2E28 100%);
+  background: linear-gradient(180deg, #142B45 0%, #0F2236 100%);
   border-right: none;
 }
-section[data-testid="stSidebar"] * { color: #D7EDE7 !important; }
+section[data-testid="stSidebar"] * { color: #DDE5EE !important; }
 section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"] {
   border-radius: 10px; margin: 2px 8px; padding: 6px 10px;
 }
@@ -55,37 +55,37 @@ section[data-testid="stSidebar"] a[data-testid="stSidebarNavLink"]:hover {
   background: rgba(255,255,255,.08);
 }
 section[data-testid="stSidebar"] a[aria-current="page"] {
-  background: rgba(233,162,59,.18) !important;
+  background: rgba(213,174,112,.2) !important;
 }
 section[data-testid="stSidebar"] a[aria-current="page"] span { color: #FFFFFF !important; font-weight: 700; }
 section[data-testid="stSidebar"] [data-testid="stNavSectionHeader"] {
-  color: #7FB5A8 !important; text-transform: uppercase; letter-spacing: .08em; font-size: .72rem;
+  color: #9FB3C8 !important; text-transform: uppercase; letter-spacing: .08em; font-size: .72rem;
 }
 
 .sk-logo { display:flex; align-items:center; gap:12px; padding: 6px 6px 18px 6px; }
 .sk-logo-mark {
   width: 42px; height: 42px; border-radius: 12px;
-  background: linear-gradient(135deg, #E9A23B, #F3C46B);
+  background: linear-gradient(135deg, #159B83, #0F7A67);
   display:flex; align-items:center; justify-content:center;
-  font-size: 22px; box-shadow: 0 6px 18px rgba(233,162,59,.35);
+  font-size: 22px; box-shadow: 0 6px 18px rgba(21,155,131,.35);
 }
 .sk-logo-titre { font-weight: 800; font-size: 1.15rem; color: #FFFFFF !important; line-height: 1.1; }
-.sk-logo-sous { font-size: .75rem; color: #9CC9BE !important; }
+.sk-logo-sous { font-size: .75rem; color: #A9BCCF !important; }
 
 .sk-regle { border-radius: 12px; padding: 12px 14px; background: rgba(255,255,255,.06);
   border: 1px solid rgba(255,255,255,.08); font-size: .78rem; line-height: 1.5; margin-top: 10px; }
-.sk-regle b { color: #F3C46B !important; }
+.sk-regle b { color: #D5AE70 !important; }
 
 /* --- En-tête de page -------------------------------------------------- */
 .sk-hero {
   position: relative; overflow: hidden;
-  background: radial-gradient(120% 140% at 0% 0%, #13A385 0%, #0E7C66 40%, #0A4F43 100%);
+  background: radial-gradient(120% 140% at 0% 0%, #159B83 0%, #0F7A67 35%, #142B45 100%);
   border-radius: 22px; padding: 30px 34px; color: #fff; margin-bottom: 26px;
   box-shadow: 0 18px 40px rgba(14,124,102,.25);
 }
 .sk-hero::after {
   content: ""; position: absolute; right: -60px; top: -60px; width: 260px; height: 260px;
-  border-radius: 50%; background: radial-gradient(circle, rgba(233,162,59,.45), transparent 65%);
+  border-radius: 50%; background: radial-gradient(circle, rgba(213,174,112,.45), transparent 65%);
 }
 .sk-hero-sur { text-transform: uppercase; letter-spacing: .14em; font-size: .72rem; opacity: .8; font-weight: 700; }
 .sk-hero h1 { color: #fff !important; font-size: 2.05rem; font-weight: 800; margin: 6px 0 6px 0; padding: 0; }
@@ -195,7 +195,7 @@ div[data-testid="stVerticalBlockBorderWrapper"] {
   transition: transform .1s ease, box-shadow .1s ease;
 }
 .stButton button[kind="primary"], .stFormSubmitButton button[kind="primary"] {
-  background: linear-gradient(135deg, #13A385, #0E7C66) !important; border: none !important;
+  background: linear-gradient(135deg, #159B83, #0F7A67) !important; border: none !important;
   box-shadow: 0 6px 16px rgba(14,124,102,.28);
 }
 .stButton button:hover { transform: translateY(-1px); }
@@ -284,7 +284,7 @@ def montant(valeur) -> str:
 
 
 DEGRADES_QUARTIER = [
-    ("#0E7C66", "#13A385"), ("#1A5BA8", "#3B82F6"), ("#B7791F", "#E9A23B"),
+    ("#0F7A67", "#159B83"), ("#1A5BA8", "#3B82F6"), ("#B7791F", "#E9A23B"),
     ("#6D28D9", "#8B5CF6"), ("#BE185D", "#EC4899"), ("#0F766E", "#14B8A6"),
 ]
 

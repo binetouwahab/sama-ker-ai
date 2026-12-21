@@ -52,7 +52,7 @@ def _details_visite(donnees):
             f"{montant(bien.get('loyer'))} / mois",
         ))
     html(
-        '<div class="sk-carte" style="border-left:4px solid #0E7C66">'
+        '<div class="sk-carte" style="border-left:4px solid #0F7A67">'
         + "".join(
             f'<div style="display:flex;gap:10px;padding:4px 0">'
             f'<span class="sk-muet" style="min-width:120px">{e(libelle)}</span>'

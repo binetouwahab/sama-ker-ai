@@ -114,7 +114,7 @@ def afficher():
             vide("🗓️", "Aucune visite", "Rien n'est prévu sur cette période.")
         for visite in visites:
             html(
-                '<div class="sk-carte" style="border-left:4px solid #0E7C66">'
+                '<div class="sk-carte" style="border-left:4px solid #0F7A67">'
                 f'<b>{e(visite["titre"])}</b><br>'
                 f'<span class="sk-sous">🕒 {e(formater_creneau(visite["debut"], visite.get("fin")))}</span><br>'
                 f'<span class="sk-muet">📍 {e(visite.get("adresse") or "Adresse non renseignée")}</span></div>'

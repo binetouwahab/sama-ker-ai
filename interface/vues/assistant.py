@@ -112,7 +112,7 @@ def afficher():
                 if cle not in ("message", "question")
             }
             html(
-                '<div class="sk-carte" style="border-left:4px solid #E9A23B">'
+                '<div class="sk-carte" style="border-left:4px solid #D5AE70">'
                 f'<b>{e(demande.get("message"))}</b><br>'
                 + "".join(
                     f'<span class="sk-muet">{e(cle)} :</span> {e(valeur)}<br>'
