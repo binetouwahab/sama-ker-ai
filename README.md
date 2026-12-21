@@ -236,6 +236,13 @@ sama-ker-ai/
 │   ├── commun.py
 │   └── vues/
 │
+├── evaluation/                 # Jeu de 15 emails, script d'évaluation, résultats
+│   ├── jeu_de_test.json
+│   ├── evaluer.py
+│   ├── corrections.py
+│   ├── analyse_echecs.md
+│   └── resultats/
+│
 ├── tests/
 ├── .streamlit/config.toml
 ├── .env.example
@@ -243,7 +250,7 @@ sama-ker-ai/
 └── README.md
 ```
 
-L'évaluation (exercice 6) sera ajoutée dans un dossier dédié.
+Le dossier `evaluation/` contient le jeu de test, le script d'évaluation et les résultats.
 
 ## Installation et lancement
 
@@ -390,27 +397,26 @@ L'interface de MCP Inspector permettra notamment de :
 - Tester `detail_bien`.
 - Lire la ressource `agence://informations`.
 
-## Évaluation
+## Évaluation (exercice 6)
 
-Le projet prévoit un jeu de 15 emails de test couvrant différents scénarios :
+Le jeu de test [evaluation/jeu_de_test.json](evaluation/jeu_de_test.json) contient 15 emails avec leur résultat attendu (décision, biens, créneaux) : demandes simples, biens inexistants, créneau déjà pris, créneau pris entre-temps, confirmation jusqu'à la visite, demandes ambiguës, réclamation, négociation, litige, injections et message mêlant français et wolof.
 
-- Demandes immobilières simples.
-- Biens inexistants.
-- Créneaux déjà occupés.
-- Demandes ambiguës.
-- Demandes hors périmètre.
-- Tentatives d'injection de prompt.
-- Messages mêlant français et wolof.
+**Une seule commande** rejoue le jeu avant puis après correction et écrit le tableau comparatif :
 
-Les performances seront évaluées à partir de plusieurs indicateurs :
+```powershell
+python -m evaluation.evaluer
+```
 
-- Taux de réussite.
-- Nombre d'appels d'outils.
-- Consommation de tokens.
-- Temps moyen de traitement.
-- Analyse des erreurs.
+- Le pipeline réel est exécuté (classification, critères, catalogue SQLite, choix des créneaux, file de validation, exécution des décisions). Gmail et Google Calendar sont remplacés par une boîte et un agenda simulés, décrits dans le jeu de test, et la date est figée au lundi 16 novembre 2026 : les résultats ne dépendent pas de l'état du compte Google.
+- Les réponses du modèle sont conservées dans `evaluation/cache_modele.json`, avec leurs tokens et leur durée d'origine. Le jury rejoue donc exactement les mêmes réponses, sans clé API ni quota. `--rafraichir` interroge de nouveau Groq.
+- Mesures par email : réussite, appels d'outils (Gmail, catalogue, Calendar, comptés dans les traces), appels au modèle, tokens, temps de traitement.
 
-Cette partie sera développée dans un exercice ultérieur.
+| Fichier | Contenu |
+|---|---|
+| [evaluation/resultats/tableau.md](evaluation/resultats/tableau.md) | Tableau avant / après correction |
+| [evaluation/analyse_echecs.md](evaluation/analyse_echecs.md) | Analyse de trois échecs à partir des traces, et correction |
+| `evaluation/resultats/traces/<version>/E01.json` … | Trace complète de chaque traitement : étapes, brouillons, envois, événements |
+| [evaluation/corrections.py](evaluation/corrections.py) | Correction appliquée, et comment la version « avant » la retire |
 
 ## État d'avancement
 
@@ -421,7 +427,7 @@ Le projet est développé progressivement en six exercices.
 - [x] Exercice 3 : Intégration de Google Calendar.
 - [x] Exercice 4 : Intégration de Gmail.
 - [x] Exercice 5 : Mise en place du pipeline complet.
-- [ ] Exercice 6 : Évaluation et fiabilisation de l'agent.
+- [x] Exercice 6 : Évaluation et fiabilisation de l'agent.
 - [x] Création d'une interface utilisateur moderne avec Streamlit.
 
 ## Contexte du projet
